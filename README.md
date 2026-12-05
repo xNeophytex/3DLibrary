@@ -5,7 +5,7 @@ STL-, 3MF-, OBJ-, STEP/STP- und AMF-Dateien, zeigt Vorschaubilder und Maße und
 übergibt Modelle direkt an den Slicer. Keine Cloud, keine Konten – alles bleibt
 auf dem Rechner.
 
-Erstellt von [xNeophytex](https://github.com/xNeophytex).
+Erstellt von xNeophytex.
 
 ## Funktionen
 
