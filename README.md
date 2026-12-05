@@ -61,6 +61,8 @@ Einstellungen und Vorschaubilder beim Umbenennen des Programms erhalten bleiben.
   maßgeblich ist, dass nur das eigene Release unter
   `github.com/xNeophytex/3DLibrary` als Quelle dient.
 - Die Update-Adresse ist standardmäßig
-  `https://github.com/xNeophytex/3DLibrary/releases/latest/download/update.json`.
-  Beim Release also `update.json` mit `version`, `notes` und `url` (Setup-EXE)
-  mit hochladen, dann findet die alte Version das Update.
+  `https://github.com/xNeophytex/3DLibrary/releases/latest/download/update.json`
+  (ein leeres Feld bedeutet dasselbe). Beim Release also `update.json` mit
+  `version`, `notes` und `url` (Setup-EXE) mit hochladen, dann findet die alte
+  Version das Update. Eine abweichende Adresse lässt sich in den Einstellungen
+  eintragen.

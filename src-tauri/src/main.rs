@@ -290,10 +290,16 @@ struct AppState {
 /* ------------------------------------------------------------------- Konfiguration */
 
 fn load_config(path: &Path) -> Config {
-    fs::read_to_string(path)
+    let mut config = fs::read_to_string(path)
         .ok()
         .and_then(|raw| serde_json::from_str::<Config>(&raw).ok())
-        .unwrap_or_default()
+        .unwrap_or_default();
+    // Auch bestehende Konfigurationen ohne eingetragene Adresse bekommen die
+    // Standard-Adresse, damit die automatische Prüfung beim Start greift.
+    if config.update_url.trim().is_empty() {
+        config.update_url = default_update_url();
+    }
+    config
 }
 
 fn save_config(state: &AppState) -> Result<(), String> {
