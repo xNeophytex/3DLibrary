@@ -1,0 +1,8 @@
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+public/vendor/three.module.js.map
+.cloud-attachments/
+.freebuff/
+release/*.exe
+release/config.json

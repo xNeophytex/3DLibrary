@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3dbilbiothek</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/build/three.module.js",
+    "three/addons/": "./vendor/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<filter id="bl"><feGaussianBlur stdDeviation="5"/></filter>
+<pattern id="ln" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 3.5h4" stroke="#000" stroke-opacity="0.13"/></pattern>
+<linearGradient id="gIv"><stop offset="0" stop-color="#7d7565"/><stop offset="0.38" stop-color="#f2eadb"/><stop offset="0.72" stop-color="#b3a995"/><stop offset="1" stop-color="#6a6254"/></linearGradient>
+<linearGradient id="gTc"><stop offset="0" stop-color="#6d4132"/><stop offset="0.4" stop-color="#e0997b"/><stop offset="0.75" stop-color="#93593f"/><stop offset="1" stop-color="#583529"/></linearGradient>
+<linearGradient id="gSg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c3d1b8"/><stop offset="1" stop-color="#6f8268"/></linearGradient>
+<linearGradient id="gWh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eceef2"/><stop offset="1" stop-color="#9297a2"/></linearGradient>
+<radialGradient id="gGr"><stop offset="0" stop-color="#b9bdc7"/><stop offset="1" stop-color="#666a75"/></radialGradient>
+
+<symbol id="vase" viewBox="0 0 160 120"><ellipse cx="80" cy="106" rx="40" ry="7" fill="#000" opacity="0.55" filter="url(#bl)"/><path d="M62 16h36c0 12-2 18 6 30 8 12 12 26 6 42-3 8-8 14-10 16H60c-2-2-7-8-10-16-6-16-2-30 6-42 8-12 6-18 6-30z" fill="url(#gIv)"/><path d="M62 16h36c0 12-2 18 6 30 8 12 12 26 6 42-3 8-8 14-10 16H60c-2-2-7-8-10-16-6-16-2-30 6-42 8-12 6-18 6-30z" fill="url(#ln)"/><ellipse cx="80" cy="16" rx="18" ry="4" fill="#2b2720"/></symbol>
+<symbol id="gear" viewBox="0 0 160 120"><ellipse cx="80" cy="98" rx="52" ry="9" fill="#000" opacity="0.55" filter="url(#bl)"/><g transform="translate(80 54) scale(1 0.52)"><g transform="translate(0 18)"><circle r="36" fill="#2a2c32"/><circle r="44" fill="none" stroke="#1d1e22" stroke-width="12" stroke-dasharray="11.5 6.93"/></g><circle r="36" fill="url(#gGr)"/><circle r="44" fill="none" stroke="#8f939e" stroke-width="12" stroke-dasharray="11.5 6.93"/><circle r="24" fill="none" stroke="#fff" stroke-opacity="0.12" stroke-width="2"/><circle r="11" fill="#0e0f11"/></g></symbol>
+<symbol id="bin" viewBox="0 0 160 120"><ellipse cx="80" cy="98" rx="52" ry="9" fill="#000" opacity="0.55" filter="url(#bl)"/><path d="M36 52L80 70v28L36 80z" fill="#566274"/><path d="M80 70l44-18v28L80 98z" fill="#434d5d"/><path d="M80 34l44 18-44 18-44-18z" fill="#a3afbf"/><path d="M80 42l32 13-32 13-32-13z" fill="#2a313c"/><path d="M48 55l32 13 32-13" fill="none" stroke="#fff" stroke-opacity="0.18"/></symbol>
+<symbol id="cone" viewBox="0 0 160 120"><ellipse cx="80" cy="98" rx="38" ry="8" fill="#000" opacity="0.55" filter="url(#bl)"/><path d="M58 92L72 30h16l14 62a22 7 0 0 1-44 0z" fill="url(#gTc)"/><ellipse cx="80" cy="30" rx="8" ry="2.6" fill="#efb9a2"/></symbol>
+<symbol id="clip" viewBox="0 0 160 120"><ellipse cx="80" cy="98" rx="46" ry="8" fill="#000" opacity="0.55" filter="url(#bl)"/><ellipse cx="80" cy="68" rx="32" ry="22" fill="none" stroke="#4b5a46" stroke-width="13" stroke-dasharray="122 40" transform="rotate(-30 80 68)"/><ellipse cx="80" cy="60" rx="32" ry="22" fill="none" stroke="url(#gSg)" stroke-width="13" stroke-dasharray="122 40" transform="rotate(-30 80 60)"/></symbol>
+<symbol id="stand" viewBox="0 0 160 120"><ellipse cx="80" cy="102" rx="44" ry="8" fill="#000" opacity="0.55" filter="url(#bl)"/><path d="M56 84l44 8v6l-44-8z" fill="#6c707b"/><path d="M64 30l44 8-8 54-44-8z" fill="url(#gWh)"/><path d="M64 30l44 8-8 54-44-8z" fill="url(#ln)"/><path d="M52 90l44 8v4L52 94z" fill="#7b808b"/></symbol>
+
+<symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></g></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></g></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></g></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-cube" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></g></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></g></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4h-4"/></g></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></g></symbol>
+<symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.2-1.1 9.9-9.9a2.1 2.1 0 0 0-3-3l-9.9 9.9z"/><path d="M13.4 5.4l3 3"/></g></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></g></symbol>
+</defs>
+</svg>
+
+<div class="app">
+  <header class="titlebar" data-tauri-drag-region>
+    <div class="brand" data-tauri-drag-region><span class="brand-mark"></span>3dbilbiothek</div>
+    <div class="titlebar-actions">
+      <button id="btnSettings" class="icon-btn" title="Einstellungen" aria-label="Einstellungen">
+        <svg width="16" height="16"><use href="#i-gear"/></svg>
+        <span class="update-dot" id="updateDot" hidden></span>
+      </button>
+      <button id="slicerStatus" class="status-chip" title="Slicer verbinden">
+        <span class="dot"></span><span id="slicerStatusText">Slicer verbinden</span>
+      </button>
+      <button id="btnRefresh" class="icon-btn" title="Index aktualisieren" aria-label="Index aktualisieren">
+        <svg width="16" height="16"><use href="#i-refresh"/></svg>
+      </button>
+      <div class="win-controls">
+        <button id="winMin" type="button" aria-label="Minimieren"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 6h8" stroke="currentColor" stroke-width="1.3"/></svg></button>
+        <button id="winMax" type="button" aria-label="Maximieren"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.2" y="2.2" width="7.6" height="7.6" rx="1" fill="none" stroke="currentColor" stroke-width="1.3"/></svg></button>
+        <button id="winClose" type="button" aria-label="Schließen"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M2.6 2.6l6.8 6.8M9.4 2.6L2.6 9.4" stroke="currentColor" stroke-width="1.3"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="panel sidebar" id="sidebar"></aside>
+
+    <main class="content">
+      <label class="search panel" for="searchInput">
+        <svg width="16" height="16" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="searchInput" type="search" placeholder="Modelle, Notizen, Sammlungen oder Ordner suchen" aria-label="Modelle, Notizen, Sammlungen oder Ordner suchen" autocomplete="off" spellcheck="false">
+        <span class="kbd mono">Strg K</span>
+      </label>
+
+      <div class="heading-row">
+        <div>
+          <h1 id="viewTitle">Alle Modelle</h1>
+          <div id="viewSub" class="muted">Bibliothek wird geladen …</div>
+        </div>
+        <div class="heading-tools">
+          <div class="segmented" id="viewCtl"></div>
+          <div class="segmented" id="sortCtl"></div>
+          <div class="segmented" id="extFilter"></div>
+        </div>
+      </div>
+
+      <div class="segmented quick-row" id="quickCtl"></div>
+
+      <div class="selection-bar" id="selectionBar" hidden></div>
+
+      <div class="grid" id="grid" aria-live="polite"></div>
+      <div class="empty-state" id="emptyState" hidden></div>
+    </main>
+
+    <aside class="panel detail" id="detail"></aside>
+  </div>
+</div>
+
+<div class="drop-overlay" id="dropOverlay" hidden>
+  <div class="drop-card"><svg width="24" height="24"><use href="#i-folder"/></svg><span>Ordner hierher ziehen</span></div>
+</div>
+<div id="modalRoot" hidden></div>
+<div id="toastRoot" class="toast-root" aria-live="polite"></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
