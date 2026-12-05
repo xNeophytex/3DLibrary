@@ -78,8 +78,12 @@ struct Config {
     window_height: f64,
     #[serde(default)]
     window_maximized: bool,
-    #[serde(default)]
+    #[serde(default = "default_update_url")]
     update_url: String,
+}
+
+fn default_update_url() -> String {
+    "https://github.com/xNeophytex/3DLibrary/releases/latest/download/update.json".to_string()
 }
 
 fn default_sort() -> String {
