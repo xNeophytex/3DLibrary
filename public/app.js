@@ -2154,6 +2154,9 @@ function openSettingsModal(section = '') {
       <section class="settings-section">
         <h3>Info</h3>
         <div class="settings-row">
+          <div class="settings-main"><b>3DLibrary</b><span>Erstellt von xNeophytex · github.com/xNeophytex</span></div>
+        </div>
+        <div class="settings-row">
           <div class="settings-main"><b>Konfiguration</b><span class="mono break">${esc(settings.configPath || '–')}</span></div>
         </div>
       </section>`;
