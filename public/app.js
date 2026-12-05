@@ -1980,7 +1980,7 @@ const SETTING_TOGGLES = [
   { key: 'autostart', label: 'Mit Windows starten', hint: 'Startet die Bibliothek beim Anmelden.' },
   { key: 'closeToTray', label: 'Beim Schließen im Hintergrund bleiben', hint: 'Das Fenster wird ausgeblendet, statt das Programm zu beenden.' },
   { key: 'watch', label: 'Ordner automatisch überwachen', hint: 'Neue Dateien erscheinen ohne manuelles Aktualisieren.' },
-  { key: 'contextMenu', label: 'Im Explorer-Kontextmenü eintragen', hint: 'Rechtsklick auf STL/3MF zeigt „In 3dbilbiothek öffnen“.' },
+  { key: 'contextMenu', label: 'Im Explorer-Kontextmenü eintragen', hint: 'Rechtsklick auf STL/3MF zeigt „In 3DLibrary öffnen“.' },
 ];
 
 const SETTING_COMMANDS = {

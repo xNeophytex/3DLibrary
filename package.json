@@ -2,7 +2,7 @@
   "name": "3dlibrary",
   "version": "1.0.0",
   "private": true,
-  "description": "Lokale 3dbilbiothek für STL-, 3MF-, OBJ- und STEP-Dateien",
+  "description": "Lokale 3DLibrary für STL-, 3MF-, OBJ- und STEP-Dateien",
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build",

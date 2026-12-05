@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "3dbilbiothek",
+  "productName": "3DLibrary",
   "version": "1.0.0",
   "identifier": "de.3dlibrary.app",
   "build": {
@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "3dbilbiothek",
+        "title": "3DLibrary",
         "width": 1400,
         "height": 880,
         "minWidth": 1080,
@@ -36,7 +36,7 @@
       "icons/128x128@2x.png",
       "icons/icon.ico"
     ],
-    "publisher": "3dbilbiothek",
+    "publisher": "3DLibrary",
     "shortDescription": "Lokale Bibliothek für 3D-Druckdateien",
     "longDescription": "Zeigt STL-, 3MF- und STEP-Dateien aus beliebigen Ordnern mit 3D-Vorschau, Suche und direkter Übergabe an den Slicer.",
     "category": "Utility",
