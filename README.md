@@ -163,3 +163,5 @@ Einstellungen und Vorschaubilder beim Umbenennen des Programms erhalten bleiben.
 ## Lizenz
 
 MIT – siehe [LICENSE](LICENSE).
+
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/xNeophytex)
