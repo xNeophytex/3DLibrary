@@ -1,6 +1,8 @@
 # 3DLibrary
 
-**Sprache wählen / Choose language:** [<kbd>English</kbd>](README.md) · [<kbd>Deutsch</kbd>](#deutsch)
+**Sprache wählen / Choose language:** [<kbd>English</kbd>](#english) · [<kbd>Deutsch</kbd>](#deutsch)
+
+## English
 
 Local library for 3D printing files on Windows: scans your folders for STL, 3MF,
 OBJ, STEP/STP and AMF files, shows previews and dimensions, and hands models
@@ -8,7 +10,7 @@ straight to the slicer. No cloud, no accounts – everything stays on your machi
 
 Created by xNeophytex.
 
-## Features
+### Features
 
 - Connect folders (subfolders included automatically), exclude folders, missing folders are flagged
 - Cards with a 3D preview for STL, 3MF and OBJ, plus dimensions and file size
@@ -25,12 +27,12 @@ Created by xNeophytex.
 - Settings, favorites and collections survive renaming and moving files
 - Previews are cached on disk (and reused on the next start)
 
-## Requirements
+### Requirements
 
 - Windows 10/11 with the WebView2 runtime
 - To build: Rust (stable) and Node with the project dependencies and the Tauri CLI
 
-## Building
+### Building
 
 ```bash
 npm install
@@ -50,7 +52,7 @@ Result:
 For the portable variant, rename the EXE so that "portable" appears in the name
 (e.g. `3DLibrary-portable.exe`); it then keeps its `config.json` next to the EXE.
 
-## Where the data lives
+### Where the data lives
 
 - Settings: `%APPDATA%\de.3dlibrary.app\config.json`
 - Previews: `%LOCALAPPDATA%\de.3dlibrary.app\thumbs`
@@ -59,7 +61,7 @@ For the portable variant, rename the EXE so that "portable" appears in the name
 The identifier `de.3dlibrary.app` stays unchanged on purpose, so settings
 and previews survive renaming the program.
 
-## Notes
+### Notes
 
 - The 3D preview loads files up to 120 MB automatically; larger ones can still be
   generated in the detail pane on purpose, hard-limited to 512 MB.
@@ -76,7 +78,7 @@ and previews survive renaming the program.
   the interface reloads once after switching. Numbers, dimensions and dates follow
   the chosen language.
 
-## License
+### License
 
 MIT – see [LICENSE](LICENSE).
 
@@ -84,7 +86,7 @@ MIT – see [LICENSE](LICENSE).
 
 ---
 
-# Deutsch
+## Deutsch
 
 Lokale Bibliothek für 3D-Druckdateien unter Windows: durchsucht deine Ordner nach
 STL-, 3MF-, OBJ-, STEP/STP- und AMF-Dateien, zeigt Vorschaubilder und Maße und
@@ -93,7 +95,7 @@ auf dem Rechner.
 
 Erstellt von xNeophytex.
 
-## Funktionen
+### Funktionen
 
 - Ordner verbinden (Unterordner automatisch), Ordner ausschließen, fehlende Ordner werden markiert
 - Karten mit 3D-Vorschau für STL, 3MF und OBJ, dazu Maße und Dateigröße
@@ -110,12 +112,12 @@ Erstellt von xNeophytex.
 - Einstellungen, Favoriten und Sammlungen überleben Umbenennen und Verschieben von Dateien
 - Vorschaubilder werden auf Platte zwischengespeichert (und beim nächsten Start wiederverwendet)
 
-## Voraussetzungen
+### Voraussetzungen
 
 - Windows 10/11 mit WebView2-Runtime
 - Zum Bauen: Rust (stable) sowie Node mit den Projektabhängigkeiten und der Tauri-CLI
 
-## Bauen
+### Bauen
 
 ```bash
 npm install
@@ -135,7 +137,7 @@ Ergebnis:
 Für die portable Variante die EXE so umbenennen, dass „portable" im Namen steht
 (z. B. `3DLibrary-portable.exe`); sie legt ihre `config.json` dann neben die EXE.
 
-## Wo die Daten liegen
+### Wo die Daten liegen
 
 - Einstellungen: `%APPDATA%\de.3dlibrary.app\config.json`
 - Vorschaubilder: `%LOCALAPPDATA%\de.3dlibrary.app\thumbs`
@@ -144,7 +146,7 @@ Für die portable Variante die EXE so umbenennen, dass „portable" im Namen ste
 Der Identifier `de.3dlibrary.app` bleibt absichtlich unverändert, damit
 Einstellungen und Vorschaubilder beim Umbenennen des Programms erhalten bleiben.
 
-## Hinweise
+### Hinweise
 
 - Die 3D-Vorschau lädt Dateien bis 120 MB automatisch; größere lassen sich im
   Detailbereich bewusst trotzdem erzeugen, hart begrenzt auf 512 MB.
@@ -162,7 +164,7 @@ Einstellungen und Vorschaubilder beim Umbenennen des Programms erhalten bleiben.
   die Oberfläche lädt nach dem Wechsel einmal neu. Zahlen, Maße und Datumsangaben
   folgen der gewählten Sprache.
 
-## Lizenz
+### Lizenz
 
 MIT – siehe [LICENSE](LICENSE).
 
