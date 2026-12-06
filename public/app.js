@@ -7,6 +7,7 @@ import {
   languageOptions,
   resolveLanguage,
   setLanguagePreference,
+  t,
 } from './i18n.js';
 
 /* ------------------------------------------------------------------- Grundlagen */
@@ -34,6 +35,7 @@ const quickCtl = document.getElementById('quickCtl');
 const viewCtl = document.getElementById('viewCtl');
 const contentEl = document.querySelector('.content');
 const updateDot = document.getElementById('updateDot');
+const btnTheme = document.getElementById('btnTheme');
 
 const ICON = {
   grid: '<svg width="18" height="18"><use href="#i-grid"/></svg>',
@@ -46,6 +48,10 @@ const ICON = {
   trash: '<svg width="15" height="15"><use href="#i-trash"/></svg>',
   gear: '<svg width="16" height="16"><use href="#i-gear"/></svg>',
   pencil: '<svg width="14" height="14"><use href="#i-pencil"/></svg>',
+  print: '<svg width="15" height="15"><use href="#i-print"/></svg>',
+  move: '<svg width="15" height="15"><use href="#i-move"/></svg>',
+  clean: '<svg width="16" height="16"><use href="#i-clean"/></svg>',
+  undo: '<svg width="15" height="15"><use href="#i-undo"/></svg>',
   chevron: '<svg width="14" height="14"><use href="#i-chevron"/></svg>',
 };
 
@@ -228,6 +234,7 @@ function applyState(data) {
     Object.entries(state.plates).map(([path, plate]) => [pathKey(path), plate]),
   );
   state.settings = data.settings || null;
+  state.cleanUndo = data.cleanUndo || {};
   state.language = state.settings?.language || 'system';
   syncLanguage();
 
@@ -1994,6 +2001,7 @@ const SETTING_TOGGLES = [
   { key: 'closeToTray', label: 'Beim Schließen im Hintergrund bleiben', hint: 'Das Fenster wird ausgeblendet, statt das Programm zu beenden.' },
   { key: 'watch', label: 'Ordner automatisch überwachen', hint: 'Neue Dateien erscheinen ohne manuelles Aktualisieren.' },
   { key: 'contextMenu', label: 'Im Explorer-Kontextmenü eintragen', hint: 'Rechtsklick auf STL/3MF zeigt „In 3DLibrary öffnen“.' },
+  { key: 'cleanAux', label: 'Auxiliaries mit entfernen', hint: 'Löscht zusätzlich den Ordner Auxiliaries/ in der 3MF.' },
 ];
 
 const SETTING_COMMANDS = {
@@ -2001,6 +2009,7 @@ const SETTING_COMMANDS = {
   closeToTray: 'set_close_to_tray',
   watch: 'set_watch',
   contextMenu: 'set_context_menu',
+  cleanAux: 'set_clean_aux',
 };
 
 function openSettingsModal(section = '') {
@@ -2162,9 +2171,17 @@ function openSettingsModal(section = '') {
         ${SETTING_TOGGLES.map((setting) => switchRow(setting)).join('')}
       </section>
       <section class="settings-section">
+        <h3>Sicherungen</h3>
+        <div class="settings-row">
+          <div class="settings-main"><b>Ordner für Sicherungen</b><span class="mono break">${esc(settings.cleanBackupDir || '–')}</span></div>
+          <button type="button" class="btn-secondary small" data-action="pick-backup">Ordner wählen</button>
+        </div>
+        <p class="modal-hint">Vor jeder Bereinigung wird das Original hierher kopiert.</p>
+      </section>
+      <section class="settings-section">
         <h3>Updates</h3>
         <div class="settings-row">
-          <div class="settings-main"><b>Version</b><span class="mono">${esc(settings.version || '1.0.3')}${settings.portable ? ' · portable' : ''}</span></div>
+          <div class="settings-main"><b>Version</b><span class="mono">${esc(settings.version || '1.0.4')}${settings.portable ? ' · portable' : ''}</span></div>
         </div>
         <div class="field-row">
           <input class="input mono" id="updateUrl" placeholder="https://…/update.json" value="${escAttr(state.updateUrl || '')}" spellcheck="false">
@@ -2261,6 +2278,13 @@ function openSettingsModal(section = '') {
         renderAll();
         paint();
         toast('Ordner entfernt', 'ok');
+      } else if (action === 'pick-backup') {
+        const picked = await call('pick_folder');
+        if (!picked) return;
+        applyState(await call('set_clean_backup_dir', { path: picked }));
+        renderAll();
+        paint();
+        toast('Sicherungsordner geändert', 'ok');
       } else if (action === 'add-excluded') {
         const picked = await chooseFolder({ title: 'Ordner ausschließen', confirmLabel: 'Ausschließen' });
         if (!picked) return;
@@ -2362,6 +2386,321 @@ function openSettingsModal(section = '') {
 }
 
 /* --------------------------------------------------------------------- Ereignisse */
+
+/* ---------------------------------------------------------------------- Design */
+
+const THEME_KEY = '3dlibrary.theme';
+
+function currentTheme() {
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
+}
+
+function themeLabel(light) {
+  if (getLanguage() === 'en') return light ? 'Dark theme' : 'Light theme';
+  return light ? 'Dunkles Design' : 'Helles Design';
+}
+
+function applyTheme(theme, remember = true) {
+  const light = theme === 'light';
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  if (btnTheme) {
+    const label = themeLabel(light);
+    btnTheme.title = label;
+    btnTheme.setAttribute('aria-label', label);
+  }
+  if (remember) {
+    try {
+      localStorage.setItem(THEME_KEY, light ? 'light' : 'dark');
+    } catch (error) {
+      /* Ohne Speicher gilt das Design nur für diesen Lauf. */
+    }
+  }
+}
+
+function toggleTheme() {
+  applyTheme(currentTheme() === 'light' ? 'dark' : 'light', true);
+}
+
+/* ------------------------------------------------------------- Panel-Breiten */
+
+const SIDEBAR_WIDTH_KEY = '3dlibrary.sidebarWidth';
+const DETAIL_WIDTH_KEY = '3dlibrary.detailWidth';
+
+function readWidth(key) {
+  try {
+    const value = Number(localStorage.getItem(key));
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  } catch (error) {
+    return 0;
+  }
+}
+
+function writeWidth(key, value) {
+  try {
+    localStorage.setItem(key, String(Math.round(value)));
+  } catch (error) {
+    /* Ohne Speicher gilt die Breite nur für diesen Lauf. */
+  }
+}
+
+/* Grenzen so wählen, dass für die Karten immer Platz bleibt. */
+function clampPanelWidth(target, width) {
+  if (target === 'sidebar') {
+    const max = Math.max(170, Math.min(420, window.innerWidth - 360));
+    return Math.min(max, Math.max(170, width));
+  }
+  const sidebarWidth = sidebar.getBoundingClientRect().width || 220;
+  const max = Math.max(240, Math.min(640, window.innerWidth - sidebarWidth - 320));
+  return Math.min(max, Math.max(240, width));
+}
+
+function restorePanelWidths() {
+  const sidebarWidth = readWidth(SIDEBAR_WIDTH_KEY);
+  if (sidebarWidth) {
+    sidebar.style.width = `${Math.round(clampPanelWidth('sidebar', sidebarWidth))}px`;
+  }
+  const detailWidth = readWidth(DETAIL_WIDTH_KEY);
+  if (detailWidth) {
+    detailHost.style.width = `${Math.round(clampPanelWidth('detail', detailWidth))}px`;
+  }
+}
+
+function bindResizers() {
+  for (const handle of document.querySelectorAll('[data-resize]')) {
+    const target = handle.dataset.resize;
+    const panel = target === 'sidebar' ? sidebar : detailHost;
+    if (!panel) continue;
+
+    handle.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
+      event.preventDefault();
+
+      const direction = target === 'sidebar' ? 1 : -1;
+      const startX = event.clientX;
+      const startWidth = panel.getBoundingClientRect().width;
+
+      handle.classList.add('dragging');
+      document.body.classList.add('resizing');
+
+      const move = (moveEvent) => {
+        const next = clampPanelWidth(target, startWidth + direction * (moveEvent.clientX - startX));
+        panel.style.width = `${Math.round(next)}px`;
+      };
+
+      const end = () => {
+        handle.classList.remove('dragging');
+        document.body.classList.remove('resizing');
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', end);
+        window.removeEventListener('pointercancel', end);
+        writeWidth(target === 'sidebar' ? SIDEBAR_WIDTH_KEY : DETAIL_WIDTH_KEY, panel.getBoundingClientRect().width);
+      };
+
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', end);
+      window.addEventListener('pointercancel', end);
+    });
+  }
+}
+
+/* --------------------------------------------------------------- Kontextmenü */
+
+const contextMenu = document.getElementById('contextMenu');
+let contextTarget = null;
+
+function closeContextMenu() {
+  if (!contextMenu || contextMenu.hidden) return;
+  contextMenu.hidden = true;
+  contextMenu.innerHTML = '';
+  contextTarget = null;
+}
+
+function menuItem(icon, label, action, extraClass = '') {
+  return `<button type="button" role="menuitem" data-menu="${action}"${extraClass ? ` class="${extraClass}"` : ''}>${icon}<span>${label}</span></button>`;
+}
+
+function contextTargets(path) {
+  return state.selection.includes(path) && state.selection.length > 1 ? [...state.selection] : [path];
+}
+
+function openContextMenu(path, x, y) {
+  if (!contextMenu) return;
+  const favorite = state.favorites.includes(path);
+  const model = state.models.find((item) => item.path === path);
+  const targets = contextTargets(path);
+  const cleanable = Boolean(model) && model.ext === '3mf';
+  const canUndo = targets.some((target) => state.cleanUndo?.[target]);
+  contextTarget = path;
+  contextMenu.innerHTML = `
+    ${menuItem(ICON.cube, 'Im Slicer öffnen', 'slicer')}
+    ${menuItem(ICON.folder, 'Im Ordner zeigen', 'reveal')}
+    <div class="context-sep"></div>
+    ${menuItem(ICON.star, favorite ? 'Aus Favoriten entfernen' : 'Als Favorit markieren', 'fav')}
+    ${menuItem(ICON.grid, 'Zu Sammlung hinzufügen', 'collection')}
+    ${menuItem(ICON.print, 'Als gedruckt markieren', 'print')}
+    ${
+      cleanable
+        ? `<div class="context-sep"></div>
+    ${menuItem(ICON.clean, 'Bereinigen (Metadaten entfernen)', 'clean')}
+    ${canUndo ? menuItem(ICON.undo, 'Bereinigung rückgängig', 'undo-clean') : ''}`
+        : ''
+    }
+    <div class="context-sep"></div>
+    ${menuItem(ICON.pencil, 'Umbenennen', 'rename')}
+    ${menuItem(ICON.move, 'Verschieben', 'move')}
+    <div class="context-sep"></div>
+    ${menuItem(ICON.trash, 'In den Papierkorb', 'trash', 'danger')}`;
+  contextMenu.hidden = false;
+  contextMenu.style.left = '0px';
+  contextMenu.style.top = '0px';
+
+  const rect = contextMenu.getBoundingClientRect();
+  const left = Math.max(8, Math.min(x, window.innerWidth - rect.width - 8));
+  const top = Math.max(8, Math.min(y, window.innerHeight - rect.height - 8));
+  contextMenu.style.left = `${left}px`;
+  contextMenu.style.top = `${top}px`;
+}
+
+async function runContextAction(action, path) {
+  if (action === 'slicer') {
+    await openInSlicer(path);
+  } else if (action === 'reveal') {
+    try {
+      await call('reveal_in_explorer', { path });
+    } catch (error) {
+      toast(error.message, 'error');
+    }
+  } else if (action === 'fav') {
+    await toggleFavorite(path);
+  } else if (action === 'collection') {
+    openCollectionPicker(path);
+  } else if (action === 'print') {
+    try {
+      applyState(await call('record_print', { path }));
+      renderGrid();
+      renderDetail();
+      toast('Als gedruckt vermerkt', 'ok');
+    } catch (error) {
+      toast(error.message, 'error');
+    }
+  } else if (action === 'rename') {
+    await renameModel(path);
+  } else if (action === 'move') {
+    await moveModel(path);
+  } else if (action === 'trash') {
+    await trashModel(path);
+  } else if (action === 'clean') {
+    await cleanModels(contextTargets(path));
+  } else if (action === 'undo-clean') {
+    await undoClean(contextTargets(path));
+  }
+}
+
+function cleanNote(item) {
+  if (item.status === 'cleaned') return `${formatSize(item.saved || 0)} gespart`;
+  if (item.status === 'restored') return 'Sicherung zurückgespielt';
+  const notes = {
+    gcode: 'Enthält GCode – übersprungen',
+    clean: 'Nichts zu bereinigen',
+    not_3mf: 'Keine 3MF-Datei',
+    too_big: 'Zu groß für die Bereinigung',
+    encrypted: 'Archiv ist verschlüsselt',
+    bad_zip: 'Kein gültiges 3MF-Archiv',
+    zip64: 'Archivformat nicht unterstützt',
+    no_model: 'Kein 3D-Modell in der Datei',
+    unsupported: 'Packverfahren nicht unterstützt',
+    changed: 'Datei wurde zwischenzeitlich verändert',
+    backup: 'Sicherung fehlgeschlagen',
+    backup_dir: 'Sicherungsordner nicht nutzbar',
+    backup_name: 'Kein freier Name für die Sicherung',
+    verify: 'Prüfung fehlgeschlagen – Original unverändert',
+    replace: 'Datei nicht ersetzbar',
+    missing: 'Datei nicht gefunden',
+    nothing: 'Keine Sicherung vorhanden',
+    no_backup: 'Sicherung fehlt',
+    io: 'Datei nicht lesbar',
+  };
+  return notes[item.code] || item.detail || 'Fehler';
+}
+
+function cleanSummary(report) {
+  const cleaned = report.items.filter((item) => item.status === 'cleaned');
+  const skipped = report.items.filter((item) => item.status === 'skipped');
+  const errors = report.items.filter((item) => item.status === 'error');
+  const saved = cleaned.reduce((sum, item) => sum + (item.saved || 0), 0);
+  const parts = [];
+  if (cleaned.length) parts.push(`${whole.format(cleaned.length)} ${t('bereinigt')}`);
+  if (skipped.length) parts.push(`${whole.format(skipped.length)} ${t('übersprungen')}`);
+  if (errors.length) parts.push(`${whole.format(errors.length)} ${t('Fehler')}`);
+  if (saved > 0) parts.push(`${formatSize(saved)} ${t('gespart')}`);
+  if (!parts.length) parts.push(t('Nichts zu bereinigen'));
+  if (report.items.length === 1 && !cleaned.length) parts.push(cleanNote(report.items[0]));
+  return { text: parts.join(' · '), errors: errors.length > 0 };
+}
+
+async function cleanModels(paths) {
+  try {
+    const report = await call('clean_models', { paths });
+    applyState(report.state);
+    renderAll();
+    const summary = cleanSummary(report);
+    toast(summary.text, summary.errors ? 'error' : 'ok');
+  } catch (error) {
+    toast(error.message, 'error');
+  }
+}
+
+async function undoClean(paths) {
+  try {
+    const report = await call('undo_clean', { paths });
+    applyState(report.state);
+    renderAll();
+    const restored = report.items.filter((item) => item.status === 'restored');
+    const errors = report.items.filter((item) => item.status === 'error');
+    if (errors.length) {
+      toast(`${errors[0].file}: ${cleanNote(errors[0])}`, 'error');
+    } else if (restored.length) {
+      toast(`${whole.format(restored.length)} ${t('Bereinigung rückgängig gemacht')}`, 'ok');
+    }
+  } catch (error) {
+    toast(error.message, 'error');
+  }
+}
+
+function bindContextMenu() {
+  if (!contextMenu) return;
+
+  document.addEventListener('contextmenu', (event) => {
+    const card = event.target instanceof Element ? event.target.closest('.card[data-path]') : null;
+    if (!card) {
+      closeContextMenu();
+      return;
+    }
+    event.preventDefault();
+    const path = card.dataset.path;
+    if (!state.selection.includes(path)) selectModel(path);
+    openContextMenu(path, event.clientX, event.clientY);
+  });
+
+  contextMenu.addEventListener('click', (event) => {
+    const button = event.target instanceof Element ? event.target.closest('[data-menu]') : null;
+    if (!button) return;
+    const path = contextTarget;
+    const action = button.dataset.menu;
+    closeContextMenu();
+    if (path) runContextAction(action, path);
+  });
+
+  document.addEventListener('pointerdown', (event) => {
+    if (!contextMenu.hidden && !contextMenu.contains(event.target)) closeContextMenu();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeContextMenu();
+  });
+  window.addEventListener('blur', closeContextMenu);
+  window.addEventListener('resize', closeContextMenu);
+  if (contentEl) contentEl.addEventListener('scroll', closeContextMenu, { passive: true });
+}
 
 function bindWindowControls() {
   const appWindow = window.__TAURI__?.window?.getCurrentWindow?.();
@@ -2712,6 +3051,7 @@ function bindEvents() {
   btnRefresh.addEventListener('click', refreshIndex);
   slicerStatus.addEventListener('click', () => openSettingsModal('slicer'));
   btnSettings?.addEventListener('click', () => openSettingsModal());
+  btnTheme?.addEventListener('click', toggleTheme);
 
   document.addEventListener('keydown', (event) => {
     const target = event.target;
@@ -2873,8 +3213,12 @@ function bindTauriEvents() {
 
 async function init() {
   initI18n();
+  applyTheme(currentTheme(), false);
+  restorePanelWidths();
   bindWindowControls();
   bindEvents();
+  bindResizers();
+  bindContextMenu();
   bindDragDrop();
   bindTauriEvents();
 

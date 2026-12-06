@@ -16,6 +16,8 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent}
 use tauri::Emitter;
 use tauri::Manager;
 
+mod clean;
+
 const MODEL_EXTS: [&str; 6] = ["stl", "3mf", "step", "stp", "obj", "amf"];
 const MAX_FILES: usize = 40_000;
 const MAX_READ_BYTES: u64 = 512 * 1024 * 1024;
@@ -51,11 +53,11 @@ struct Config {
     sort: String,
     #[serde(default = "default_sort_dir")]
     sort_dir: String,
-    #[serde(default)]
+    #[serde(default = "default_true")]
     close_to_tray: bool,
     #[serde(default = "default_true")]
     watch: bool,
-    #[serde(default)]
+    #[serde(default = "default_true")]
     context_menu: bool,
     #[serde(default)]
     history: Vec<HistoryEntry>,
@@ -86,6 +88,14 @@ struct Config {
     // Aufgelöste Sprache für Tray und Systemdialoge ("de" oder "en").
     #[serde(default = "default_language_resolved")]
     language_resolved: String,
+    // Bereinigen: letzte Sicherung je Datei (für "Rückgängig").
+    #[serde(default)]
+    clean_undo: HashMap<String, CleanUndo>,
+    // Leer = Standardordner unter "Dokumente".
+    #[serde(default)]
+    clean_backup_dir: String,
+    #[serde(default)]
+    clean_aux: bool,
 }
 
 fn default_update_url() -> String {
@@ -146,6 +156,15 @@ struct HistoryEntry {
 
 #[derive(Serialize, Deserialize, Clone)]
 #[serde(rename_all = "camelCase")]
+struct CleanUndo {
+    backup: String,
+    at: u64,
+    size: u64,
+    mtime: f64,
+}
+
+#[derive(Serialize, Deserialize, Clone)]
+#[serde(rename_all = "camelCase")]
 struct Collection {
     id: String,
     name: String,
@@ -170,6 +189,8 @@ struct SettingsPayload {
     columns: u32,
     update_url: String,
     language: String,
+    clean_backup_dir: String,
+    clean_aux: bool,
 }
 
 #[derive(Serialize, Clone)]
@@ -253,6 +274,7 @@ struct StatePayload {
     prints: Vec<HistoryEntry>,
     collections: Vec<Collection>,
     plates: HashMap<String, u32>,
+    clean_undo: HashMap<String, CleanUndo>,
     settings: SettingsPayload,
 }
 
@@ -311,7 +333,9 @@ fn load_config(path: &Path) -> Config {
     let mut config = fs::read_to_string(path)
         .ok()
         .and_then(|raw| serde_json::from_str::<Config>(&raw).ok())
-        .unwrap_or_default();
+        // Ohne Datei ein leeres Objekt deserialisieren, damit die serde-Standardwerte
+        // greifen (Config::default() liefert für die Schalter dagegen false).
+        .unwrap_or_else(|| serde_json::from_str::<Config>("{}").unwrap_or_default());
     // Auch bestehende Konfigurationen ohne eingetragene Adresse bekommen die
     // Standard-Adresse, damit die automatische Prüfung beim Start greift.
     if config.update_url.trim().is_empty() {
@@ -602,6 +626,12 @@ fn build_state(state: &AppState) -> StatePayload {
             .filter(|(path, _)| existing.contains(*path))
             .map(|(path, plate)| (path.clone(), *plate))
             .collect(),
+        clean_undo: config
+            .clean_undo
+            .iter()
+            .filter(|(path, _)| existing.contains(*path))
+            .map(|(path, record)| (path.clone(), record.clone()))
+            .collect(),
         settings: SettingsPayload {
             autostart: autostart_status(state),
             close_to_tray: config.close_to_tray,
@@ -617,6 +647,10 @@ fn build_state(state: &AppState) -> StatePayload {
             columns: config.columns,
             update_url: config.update_url.clone(),
             language: config.language.clone(),
+            clean_backup_dir: clean_backup_dir(state, &config)
+                .to_string_lossy()
+                .to_string(),
+            clean_aux: config.clean_aux,
         },
         slicers: config.slicers,
         active_slicer: config.active_slicer,
@@ -2282,6 +2316,343 @@ async fn set_context_menu(app: tauri::AppHandle, enabled: bool) -> Result<StateP
     Ok(build_state(&state))
 }
 
+/* ----------------------------------------------------------------- Bereinigen */
+
+fn clean_backup_dir(state: &AppState, config: &Config) -> PathBuf {
+    let raw = config.clean_backup_dir.trim();
+    if !raw.is_empty() {
+        return PathBuf::from(raw);
+    }
+    state
+        .handle
+        .path()
+        .document_dir()
+        .map(|dir| dir.join("3DLibrary").join("Sicherung"))
+        .unwrap_or_else(|_| PathBuf::from("Sicherung"))
+}
+
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct CleanItem {
+    path: String,
+    file: String,
+    status: String,
+    code: String,
+    detail: String,
+    size_before: u64,
+    size_after: u64,
+    saved: u64,
+}
+
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+struct CleanReport {
+    items: Vec<CleanItem>,
+    state: StatePayload,
+}
+
+fn clean_item(
+    path: &str,
+    file: String,
+    status: &str,
+    code: &str,
+    detail: String,
+    before: u64,
+    after: u64,
+) -> CleanItem {
+    CleanItem {
+        path: path.to_string(),
+        file,
+        status: status.to_string(),
+        code: code.to_string(),
+        detail,
+        size_before: before,
+        size_after: after,
+        saved: before.saturating_sub(after),
+    }
+}
+
+fn restore_copy(backup: &Path, target: &Path) -> Result<(), String> {
+    let parent = target.parent().ok_or("Zielordner fehlt")?;
+    let name = target
+        .file_name()
+        .map(|value| value.to_string_lossy().to_string())
+        .unwrap_or_else(|| "modell.3mf".to_string());
+    let temp = parent.join(format!(".{name}.restore-{}.tmp", std::process::id()));
+
+    fs::copy(backup, &temp).map_err(|error| error.to_string())?;
+    if let Err(error) = fs::rename(&temp, target) {
+        let _ = fs::remove_file(&temp);
+        return Err(error.to_string());
+    }
+    Ok(())
+}
+
+#[tauri::command]
+async fn clean_models(app: tauri::AppHandle, paths: Vec<String>) -> Result<CleanReport, String> {
+    let english = language_is_english_for(&app);
+    let state = app.state::<AppState>();
+    let (config, backup_dir) = {
+        let config = state.config.lock().unwrap().clone();
+        let dir = clean_backup_dir(&state, &config);
+        (config, dir)
+    };
+
+    if is_inside_folders(&config, &backup_dir) {
+        return Err(if english {
+            "The backup folder must not be inside a library folder.".to_string()
+        } else {
+            "Der Sicherungsordner darf nicht in einem Bibliotheksordner liegen.".to_string()
+        });
+    }
+
+    let options = clean::Options {
+        backup_dir,
+        remove_auxiliaries: config.clean_aux,
+    };
+
+    let mut items: Vec<CleanItem> = Vec::new();
+    let mut records: Vec<(String, CleanUndo)> = Vec::new();
+
+    for raw in paths {
+        let path = PathBuf::from(&raw);
+        let file = path
+            .file_name()
+            .map(|value| value.to_string_lossy().to_string())
+            .unwrap_or_else(|| raw.clone());
+        let extension = path
+            .extension()
+            .map(|value| value.to_string_lossy().to_lowercase())
+            .unwrap_or_default();
+
+        if extension != "3mf" || !is_model_path(&config, &path) {
+            items.push(clean_item(
+                &raw,
+                file,
+                "skipped",
+                "not_3mf",
+                String::new(),
+                0,
+                0,
+            ));
+            continue;
+        }
+
+        let outcome = clean::clean_file(&path, &options);
+
+        if outcome.status == "cleaned" {
+            if let Ok(meta) = fs::metadata(&path) {
+                let mtime = meta
+                    .modified()
+                    .ok()
+                    .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
+                    .map(|duration| duration.as_secs_f64() * 1000.0)
+                    .unwrap_or(0.0);
+                records.push((
+                    raw.clone(),
+                    CleanUndo {
+                        backup: outcome.backup.clone(),
+                        at: now_ms(),
+                        size: meta.len(),
+                        mtime,
+                    },
+                ));
+            }
+        }
+
+        items.push(clean_item(
+            &raw,
+            file,
+            outcome.status,
+            &outcome.code,
+            outcome.detail,
+            outcome.size_before,
+            outcome.size_after,
+        ));
+    }
+
+    if !records.is_empty() {
+        {
+            let mut config = state.config.lock().unwrap();
+            for (path, record) in records {
+                config.clean_undo.insert(path, record);
+            }
+        }
+        persist(&state);
+    }
+
+    let payload = rescan(&state);
+    Ok(CleanReport {
+        items,
+        state: payload,
+    })
+}
+
+#[tauri::command]
+async fn undo_clean(app: tauri::AppHandle, paths: Vec<String>) -> Result<CleanReport, String> {
+    let state = app.state::<AppState>();
+    let records: HashMap<String, CleanUndo> = state.config.lock().unwrap().clean_undo.clone();
+    let mut items: Vec<CleanItem> = Vec::new();
+    let mut done: Vec<String> = Vec::new();
+
+    for raw in paths {
+        let path = PathBuf::from(&raw);
+        let file = path
+            .file_name()
+            .map(|value| value.to_string_lossy().to_string())
+            .unwrap_or_else(|| raw.clone());
+
+        let Some(record) = records.get(&raw) else {
+            items.push(clean_item(&raw, file, "error", "nothing", String::new(), 0, 0));
+            continue;
+        };
+
+        let meta = match fs::metadata(&path) {
+            Ok(meta) => meta,
+            Err(error) => {
+                items.push(clean_item(
+                    &raw,
+                    file,
+                    "error",
+                    "missing",
+                    error.to_string(),
+                    0,
+                    0,
+                ));
+                continue;
+            }
+        };
+        let mtime = meta
+            .modified()
+            .ok()
+            .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
+            .map(|duration| duration.as_secs_f64() * 1000.0)
+            .unwrap_or(0.0);
+
+        if meta.len() != record.size || (mtime - record.mtime).abs() > 1.0 {
+            items.push(clean_item(
+                &raw,
+                file,
+                "error",
+                "changed",
+                String::new(),
+                meta.len(),
+                meta.len(),
+            ));
+            continue;
+        }
+
+        let backup = PathBuf::from(&record.backup);
+        if !backup.is_file() {
+            items.push(clean_item(
+                &raw,
+                file,
+                "error",
+                "no_backup",
+                record.backup.clone(),
+                meta.len(),
+                meta.len(),
+            ));
+            continue;
+        }
+
+        match restore_copy(&backup, &path) {
+            Ok(()) => {
+                let size_after = fs::metadata(&path).map(|meta| meta.len()).unwrap_or(0);
+                items.push(clean_item(
+                    &raw,
+                    file,
+                    "restored",
+                    "",
+                    String::new(),
+                    meta.len(),
+                    size_after,
+                ));
+                done.push(raw);
+            }
+            Err(error) => {
+                items.push(clean_item(
+                    &raw,
+                    file,
+                    "error",
+                    "replace",
+                    error,
+                    meta.len(),
+                    meta.len(),
+                ));
+            }
+        }
+    }
+
+    if !done.is_empty() {
+        {
+            let mut config = state.config.lock().unwrap();
+            for path in &done {
+                config.clean_undo.remove(path);
+            }
+        }
+        persist(&state);
+    }
+
+    let payload = rescan(&state);
+    Ok(CleanReport {
+        items,
+        state: payload,
+    })
+}
+
+#[tauri::command]
+async fn set_clean_backup_dir(app: tauri::AppHandle, path: String) -> Result<StatePayload, String> {
+    let english = language_is_english_for(&app);
+    let raw = path.trim().trim_matches('"').to_string();
+    if raw.is_empty() {
+        return Err(if english {
+            "Please choose a folder.".to_string()
+        } else {
+            "Bitte einen Ordner angeben".to_string()
+        });
+    }
+
+    let dir = PathBuf::from(&raw);
+    let state = app.state::<AppState>();
+    {
+        let config = state.config.lock().unwrap();
+        if is_inside_folders(&config, &dir) {
+            return Err(if english {
+                "The backup folder must not be inside a library folder.".to_string()
+            } else {
+                "Der Sicherungsordner darf nicht in einem Bibliotheksordner liegen.".to_string()
+            });
+        }
+    }
+
+    fs::create_dir_all(&dir).map_err(|error| {
+        if english {
+            format!("Backup folder cannot be created: {error}")
+        } else {
+            format!("Sicherungsordner nicht anlegbar: {error}")
+        }
+    })?;
+
+    {
+        let mut config = state.config.lock().unwrap();
+        config.clean_backup_dir = raw;
+    }
+    persist(&state);
+    Ok(build_state(&state))
+}
+
+#[tauri::command]
+async fn set_clean_aux(app: tauri::AppHandle, enabled: bool) -> Result<StatePayload, String> {
+    let state = app.state::<AppState>();
+    {
+        let mut config = state.config.lock().unwrap();
+        config.clean_aux = enabled;
+    }
+    persist(&state);
+    Ok(build_state(&state))
+}
+
 #[tauri::command]
 async fn add_excluded(app: tauri::AppHandle, path: String) -> Result<StatePayload, String> {
     let state = app.state::<AppState>();
@@ -3409,6 +3780,8 @@ fn main() {
             if let Some(parent) = config_path.parent() {
                 let _ = fs::create_dir_all(parent);
             }
+            // Erster Start: die Voreinstellungen müssen auch im System ankommen.
+            let first_run = !config_path.exists();
 
             let config = load_config(&config_path);
             let library = scan_all(&config);
@@ -3428,6 +3801,19 @@ fn main() {
                 autostart: Mutex::new(None),
                 handle: handle.clone(),
             });
+
+            if first_run {
+                // Autostart und Explorer-Menü direkt eintragen, damit die Schalter in
+                // den Einstellungen nicht anzeigen, was im System gar nicht gesetzt ist.
+                let _ = apply_autostart(true);
+                let menu = apply_context_menu(true);
+                let state = app.state::<AppState>();
+                {
+                    let mut config = state.config.lock().unwrap();
+                    config.context_menu = menu;
+                }
+                persist(&state);
+            }
 
             if let Some(window) = app.get_webview_window("main") {
                 if start_maximized {
@@ -3500,6 +3886,10 @@ fn main() {
             set_close_to_tray,
             set_autostart,
             set_context_menu,
+            clean_models,
+            undo_clean,
+            set_clean_backup_dir,
+            set_clean_aux,
             add_excluded,
             remove_excluded,
             add_dropped_folders,

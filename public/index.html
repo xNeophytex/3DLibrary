@@ -6,6 +6,15 @@
 <title>3DLibrary</title>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="styles.css">
+<script>
+  // Design vor dem ersten Bild setzen, damit beim Start nichts aufblitzt.
+  try {
+    document.documentElement.dataset.theme =
+      localStorage.getItem('3dlibrary.theme') === 'light' ? 'light' : 'dark';
+  } catch (error) {
+    document.documentElement.dataset.theme = 'dark';
+  }
+</script>
 <script type="importmap">
 {
   "imports": {
@@ -45,7 +54,13 @@
 <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></g></symbol>
 <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-pencil" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4.2-1.1 9.9-9.9a2.1 2.1 0 0 0-3-3l-9.9 9.9z"/><path d="M13.4 5.4l3 3"/></g></symbol>
+<symbol id="i-print" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9V4h10v5"/><path d="M7 15H5a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2"/><path d="M7 13h10v7H7z"/></g></symbol>
+<symbol id="i-clean" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7z"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></g></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h9.5a5 5 0 0 1 0 10H8"/><path d="M4 9l4-4"/><path d="M4 9l4 4"/></g></symbol>
+<symbol id="i-move" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l2 2h10v10H3z"/><path d="M10.5 14h5.5"/><path d="M13.5 11.5l2.5 2.5-2.5 2.5"/></g></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></g></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.4M12 19v2.4M2.6 12h2.4M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M5.4 18.6l1.7-1.7M16.9 7.1l1.7-1.7"/></g></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 14.3A8.6 8.6 0 1 1 9.7 3.5a6.9 6.9 0 0 0 10.8 10.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
 </defs>
 </svg>
 
@@ -53,6 +68,10 @@
   <header class="titlebar" data-tauri-drag-region>
     <div class="brand" data-tauri-drag-region><span class="brand-mark"></span>3DLibrary</div>
     <div class="titlebar-actions">
+      <button id="btnTheme" class="icon-btn" title="Helles Design" aria-label="Helles Design">
+        <svg class="icon-sun" width="16" height="16"><use href="#i-sun"/></svg>
+        <svg class="icon-moon" width="16" height="16"><use href="#i-moon"/></svg>
+      </button>
       <button id="btnSettings" class="icon-btn" title="Einstellungen" aria-label="Einstellungen">
         <svg width="16" height="16"><use href="#i-gear"/></svg>
         <span class="update-dot" id="updateDot" hidden></span>
@@ -73,6 +92,7 @@
 
   <div class="shell">
     <aside class="panel sidebar" id="sidebar"></aside>
+    <div class="resizer" data-resize="sidebar" role="separator" aria-orientation="vertical" tabindex="-1" title="Ziehen zum Ändern der Breite" aria-label="Ziehen zum Ändern der Breite"></div>
 
     <main class="content">
       <label class="search panel" for="searchInput">
@@ -101,6 +121,7 @@
       <div class="empty-state" id="emptyState" hidden></div>
     </main>
 
+    <div class="resizer" data-resize="detail" role="separator" aria-orientation="vertical" tabindex="-1" title="Ziehen zum Ändern der Breite" aria-label="Ziehen zum Ändern der Breite"></div>
     <aside class="panel detail" id="detail"></aside>
   </div>
 </div>
@@ -109,6 +130,7 @@
   <div class="drop-card"><svg width="24" height="24"><use href="#i-folder"/></svg><span>Ordner hierher ziehen</span></div>
 </div>
 <div id="modalRoot" hidden></div>
+<div id="contextMenu" class="context-menu" role="menu" hidden></div>
 <div id="toastRoot" class="toast-root" aria-live="polite"></div>
 
 <script type="module" src="app.js"></script>

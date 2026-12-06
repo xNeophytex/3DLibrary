@@ -1,5 +1,5 @@
 {
-  "version": "1.0.3",
-  "notes": "Wartungsversion: Clippy-Prüfung läuft vor jedem Build. Inhaltlich unverändert zu 1.0.2.",
-  "url": "https://github.com/xNeophytex/3DLibrary/releases/download/v1.0.3/3DLibrary_1.0.3_x64-setup.exe"
+  "version": "1.0.4",
+  "notes": "3MF bereinigen: Slicer-Metadaten und fremde Angaben im Modell entfernen – mit Sicherung, Prüfung und Rückgängig.",
+  "url": "https://github.com/xNeophytex/3DLibrary/releases/download/v1.0.4/3DLibrary_1.0.4_x64-setup.exe"
 }

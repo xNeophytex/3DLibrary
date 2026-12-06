@@ -1,6 +1,6 @@
 {
   "name": "3dlibrary",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "private": true,
   "description": "Lokale 3DLibrary für STL-, 3MF-, OBJ- und STEP-Dateien",
   "scripts": {
