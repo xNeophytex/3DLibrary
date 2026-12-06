@@ -169,8 +169,13 @@ const DICT = {
   'Duplikate suchen': 'Find duplicates',
   'Genaue Suche': 'Exact search',
   'Slicer suchen': 'Find slicers',
+  'Slicer entfernen': 'Remove slicer',
+  'Nicht mehr ausschließen': 'Stop excluding',
   'EXE wählen': 'Choose EXE',
   'Adresse speichern': 'Save address',
+  'Als Standard': 'Set as default',
+  'Ordner für die 3DLibrary wählen': 'Choose a folder for 3DLibrary',
+  'Slicer-Programm wählen': 'Choose the slicer program',
   'Nach Updates suchen': 'Check for updates',
   'Die Adresse verweist auf eine kleine JSON-Datei mit Version, Download-Link und Hinweisen.': 'The address points to a small JSON file with version, download link and notes.',
   'wird beim Öffnen durch den Dateipfad ersetzt.': 'is replaced by the file path when opening.',
@@ -361,8 +366,11 @@ export function setLanguagePreference(value) {
   return preference;
 }
 
+// Schlüssel ohne Leerzeichen am Rand, weil Textknoten getrimmt nachgeschlagen werden.
+const KEYS = new Map(Object.entries(DICT).map(([key, value]) => [key.trim(), value]));
+
 function translateCore(text) {
-  const direct = DICT[text];
+  const direct = KEYS.get(text.trim());
   if (direct !== undefined) return direct;
   for (const [pattern, replacement] of PATTERNS) {
     if (!pattern.test(text)) continue;
