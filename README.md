@@ -37,6 +37,10 @@ npm run dev      # Entwicklungsfenster
 npm run build    # Release bauen
 ```
 
+Vor jedem Build läuft Clippy über den Rust-Teil; eine Warnung bricht den Build ab.
+Dafür einmalig `rustup component add clippy` ausführen. Separat prüfen:
+`npm run lint:rust`.
+
 Ergebnis:
 
 - `src-tauri/target/release/3dlibrary.exe`

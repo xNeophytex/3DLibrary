@@ -4,6 +4,7 @@
   "version": "1.0.2",
   "identifier": "de.3dlibrary.app",
   "build": {
+    "beforeBuildCommand": "node scripts/lint-rust.mjs",
     "frontendDist": "../public"
   },
   "app": {

@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build",
+    "lint:rust": "node scripts/lint-rust.mjs",
     "icon": "tauri icon assets/icon.svg -o src-tauri/icons"
   },
   "devDependencies": {

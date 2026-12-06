@@ -286,20 +286,11 @@ struct BrowseListing {
     dirs: Vec<DriveEntry>,
 }
 
+#[derive(Default)]
 struct Library {
     models: Vec<ModelInfo>,
     folders: Vec<FolderInfo>,
     stats: Stats,
-}
-
-impl Default for Library {
-    fn default() -> Self {
-        Self {
-            models: Vec::new(),
-            folders: Vec::new(),
-            stats: Stats::default(),
-        }
-    }
 }
 
 struct AppState {
@@ -916,7 +907,7 @@ fn analyze_3mf_cached(path: &Path) -> (u32, Option<Vec<u8>>) {
 
 fn base64_encode(data: &[u8]) -> String {
     const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    let mut out = String::with_capacity((data.len() + 2) / 3 * 4);
+    let mut out = String::with_capacity(data.len().div_ceil(3) * 4);
 
     for chunk in data.chunks(3) {
         let first = chunk[0] as u32;
@@ -1665,7 +1656,7 @@ fn record_history(config: &mut Config, path: &str) {
             count: 1,
         });
     }
-    config.history.sort_by(|a, b| b.at.cmp(&a.at));
+    config.history.sort_by_key(|a| std::cmp::Reverse(a.at));
     config.history.truncate(200);
 }
 
@@ -2076,7 +2067,7 @@ async fn browse_directory(path: Option<String>) -> Result<BrowseListing, String>
         })
         .collect();
 
-    dirs.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    dirs.sort_by_key(|a| a.name.to_lowercase());
 
     let parent = dir.parent().map(|value| value.to_string_lossy().to_string());
 
@@ -2497,7 +2488,7 @@ async fn find_duplicates(
         }
     }
 
-    groups.sort_by(|a, b| b.size.cmp(&a.size));
+    groups.sort_by_key(|a| std::cmp::Reverse(a.size));
     Ok(groups)
 }
 
@@ -2629,7 +2620,7 @@ async fn record_print(app: tauri::AppHandle, path: String) -> Result<StatePayloa
                 count: 1,
             });
         }
-        config.prints.sort_by(|a, b| b.at.cmp(&a.at));
+        config.prints.sort_by_key(|a| std::cmp::Reverse(a.at));
         config.prints.truncate(500);
     }
 
@@ -2673,7 +2664,7 @@ async fn record_prints(app: tauri::AppHandle, paths: Vec<String>) -> Result<Stat
                 }),
             }
         }
-        config.prints.sort_by(|a, b| b.at.cmp(&a.at));
+        config.prints.sort_by_key(|a| std::cmp::Reverse(a.at));
         config.prints.truncate(500);
     }
 
@@ -2841,7 +2832,7 @@ fn sanitize_name(raw: &str) -> Option<String> {
 
     // Windows ignoriert Punkte und Leerzeichen am Ende eines Dateinamens.
     loop {
-        let next = trimmed.trim_end_matches(|c| c == ' ' || c == '.');
+        let next = trimmed.trim_end_matches([' ', '.']);
         if next == trimmed {
             break;
         }
@@ -2885,7 +2876,7 @@ fn strip_known_extension(name: &str, extension: &str) -> String {
             if tail.eq_ignore_ascii_case(extension) {
                 let stem: String = chars[..cut].iter().collect();
                 return stem
-                    .trim_end_matches(|c| c == ' ' || c == '.')
+                    .trim_end_matches([' ', '.'])
                     .to_string();
             }
         }
