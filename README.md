@@ -1,6 +1,6 @@
 # 3DLibrary
 
-**English** · [Deutsch](#deutsch)
+**Sprache wählen / Choose language:** [<kbd>English</kbd>](README.md) · [<kbd>Deutsch</kbd>](#deutsch)
 
 Local library for 3D printing files on Windows: scans your folders for STL, 3MF,
 OBJ, STEP/STP and AMF files, shows previews and dimensions, and hands models
