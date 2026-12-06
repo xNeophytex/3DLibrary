@@ -2164,7 +2164,7 @@ function openSettingsModal(section = '') {
       <section class="settings-section">
         <h3>Updates</h3>
         <div class="settings-row">
-          <div class="settings-main"><b>Version</b><span class="mono">${esc(settings.version || '1.0.2')}${settings.portable ? ' · portable' : ''}</span></div>
+          <div class="settings-main"><b>Version</b><span class="mono">${esc(settings.version || '1.0.3')}${settings.portable ? ' · portable' : ''}</span></div>
         </div>
         <div class="field-row">
           <input class="input mono" id="updateUrl" placeholder="https://…/update.json" value="${escAttr(state.updateUrl || '')}" spellcheck="false">

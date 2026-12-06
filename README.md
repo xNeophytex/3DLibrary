@@ -44,7 +44,7 @@ Dafür einmalig `rustup component add clippy` ausführen. Separat prüfen:
 Ergebnis:
 
 - `src-tauri/target/release/3dlibrary.exe`
-- `src-tauri/target/release/bundle/nsis/3DLibrary_1.0.2_x64-setup.exe`
+- `src-tauri/target/release/bundle/nsis/3DLibrary_1.0.3_x64-setup.exe`
 
 Für die portable Variante die EXE so umbenennen, dass „portable" im Namen steht
 (z. B. `3DLibrary-portable.exe`); sie legt ihre `config.json` dann neben die EXE.
