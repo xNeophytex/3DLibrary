@@ -1,4 +1,13 @@
 import { renderThumbnail, objectDims, DetailViewer } from './thumbs.js';
+import {
+  applyTranslations,
+  formats,
+  getLanguage,
+  initI18n,
+  languageOptions,
+  resolveLanguage,
+  setLanguagePreference,
+} from './i18n.js';
 
 /* ------------------------------------------------------------------- Grundlagen */
 
@@ -41,16 +50,8 @@ const ICON = {
 };
 
 const SHAPES = ['vase', 'gear', 'bin', 'cone', 'clip', 'stand'];
-const decimal = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
-const whole = new Intl.NumberFormat('de-DE');
-const dateFormat = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-const stampFormat = new Intl.DateTimeFormat('de-DE', {
-  day: '2-digit',
-  month: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-});
-const collator = new Intl.Collator('de', { numeric: true, sensitivity: 'base' });
+// Zahlen, Maße und Datumsangaben folgen der eingestellten Sprache.
+const { decimal, whole, dateFormat, stampFormat, collator } = formats;
 
 const state = {
   models: [],
@@ -68,6 +69,7 @@ const state = {
   anchor: null,
   history: [],
   settings: null,
+  language: 'system',
   sort: { field: 'date', dir: 'desc' },
   visible: [],
   notes: {},
@@ -199,6 +201,15 @@ async function call(command, args) {
 
 /* ------------------------------------------------------------------------ Zustand */
 
+// Läuft die Oberfläche in einer anderen Sprache als gespeichert, wird sie einmal neu geladen.
+let languageChecked = false;
+function syncLanguage() {
+  setLanguagePreference(state.language);
+  if (languageChecked) return;
+  languageChecked = true;
+  if (resolveLanguage(state.language) !== getLanguage()) location.reload();
+}
+
 function applyState(data) {
   if (!data) return;
   state.models = data.models || [];
@@ -217,6 +228,8 @@ function applyState(data) {
     Object.entries(state.plates).map(([path, plate]) => [pathKey(path), plate]),
   );
   state.settings = data.settings || null;
+  state.language = state.settings?.language || 'system';
+  syncLanguage();
 
   if (state.settings) {
     state.viewMode = state.settings.view === 'list' ? 'list' : 'grid';
@@ -2117,6 +2130,18 @@ function openSettingsModal(section = '') {
         ${duplicatesHtml}
       </section>`;
 
+    const languageHtml = `<section class="settings-section">
+        <h3>Sprache</h3>
+        <div class="segmented" id="langCtl">${languageOptions()
+          .map(
+            (item) =>
+              `<button type="button" data-language="${item.key}" class="${(state.settings?.language || 'system') === item.key ? 'on' : ''}">${esc(item.label)}</button>`,
+          )
+          .join('')}</div>
+        <p class="modal-hint">Folgt der Sprache des Systems; Deutsch nur bei deutscher Systemsprache.</p>
+        <p class="modal-hint">Die Oberfläche wird nach dem Wechsel neu geladen.</p>
+      </section>`;
+
     const programHtml = `<section class="settings-section" data-section="slicer">
         <h3>Slicer</h3>
         ${slicerHtml}
@@ -2139,7 +2164,7 @@ function openSettingsModal(section = '') {
       <section class="settings-section">
         <h3>Updates</h3>
         <div class="settings-row">
-          <div class="settings-main"><b>Version</b><span class="mono">${esc(settings.version || '1.0.0')}${settings.portable ? ' · portable' : ''}</span></div>
+          <div class="settings-main"><b>Version</b><span class="mono">${esc(settings.version || '1.0.2')}${settings.portable ? ' · portable' : ''}</span></div>
         </div>
         <div class="field-row">
           <input class="input mono" id="updateUrl" placeholder="https://…/update.json" value="${escAttr(state.updateUrl || '')}" spellcheck="false">
@@ -2161,10 +2186,11 @@ function openSettingsModal(section = '') {
         </div>
       </section>`;
 
+    const tabHtml = tab === 'bibliothek' ? libraryHtml : `${languageHtml}${programHtml}`;
     body.innerHTML = `<div class="segmented settings-tabs">${SETTINGS_TABS.map(
       (item) =>
         `<button type="button" data-settings-tab="${item.key}" class="${tab === item.key ? 'on' : ''}">${item.label}</button>`,
-    ).join('')}</div>${tab === 'bibliothek' ? libraryHtml : programHtml}`;
+    ).join('')}</div>${tabHtml}`;
 
     body.querySelector('#settingsName')?.addEventListener('input', (event) => {
       draftName = event.target.value;
@@ -2180,6 +2206,23 @@ function openSettingsModal(section = '') {
       if (tabButton.dataset.settingsTab !== tab) {
         tab = tabButton.dataset.settingsTab;
         paint();
+      }
+      return;
+    }
+
+    const languageButton = event.target.closest('[data-language]');
+    if (languageButton) {
+      const preference = languageButton.dataset.language;
+      languageButton.disabled = true;
+      try {
+        applyState(
+          await call('set_language', { language: preference, resolved: resolveLanguage(preference) }),
+        );
+        setLanguagePreference(preference);
+        location.reload();
+      } catch (error) {
+        toast(error.message, 'error');
+        languageButton.disabled = false;
       }
       return;
     }
@@ -2829,6 +2872,7 @@ function bindTauriEvents() {
 /* ---------------------------------------------------------------------- Start */
 
 async function init() {
+  initI18n();
   bindWindowControls();
   bindEvents();
   bindDragDrop();
@@ -2846,6 +2890,7 @@ async function init() {
     toast(`Bibliothek konnte nicht geladen werden: ${error.message}`, 'error');
   }
   renderAll();
+  applyTranslations();
 
   if (state.updateUrl) {
     call('check_update')

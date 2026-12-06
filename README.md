@@ -20,6 +20,7 @@ Erstellt von xNeophytex.
 - Slicer-Übergabe einzeln oder gesammelt, eigene Startargumente je Slicer, Slicer-Erkennung
 - Umbenennen, Verschieben, Papierkorb (Sammelaktionen inklusive)
 - Tray-Betrieb, Autostart, Explorer-Kontextmenü, optionale Update-Prüfung
+- Oberfläche auf Deutsch oder Englisch, dazu „Systemstandard“ (folgt der Systemsprache)
 - Einstellungen, Favoriten und Sammlungen überleben Umbenennen und Verschieben von Dateien
 - Vorschaubilder werden auf Platte zwischengespeichert (und beim nächsten Start wiederverwendet)
 
@@ -39,7 +40,7 @@ npm run build    # Release bauen
 Ergebnis:
 
 - `src-tauri/target/release/3dlibrary.exe`
-- `src-tauri/target/release/bundle/nsis/3DLibrary_1.0.1_x64-setup.exe`
+- `src-tauri/target/release/bundle/nsis/3DLibrary_1.0.2_x64-setup.exe`
 
 Für die portable Variante die EXE so umbenennen, dass „portable" im Namen steht
 (z. B. `3DLibrary-portable.exe`); sie legt ihre `config.json` dann neben die EXE.
@@ -66,3 +67,7 @@ Einstellungen und Vorschaubilder beim Umbenennen des Programms erhalten bleiben.
   `version`, `notes` und `url` (Setup-EXE) mit hochladen, dann findet die alte
   Version das Update. Eine abweichende Adresse lässt sich in den Einstellungen
   eintragen.
+- Die Sprache steht in den Einstellungen unter „Programm“: Deutsch, English oder
+  Systemstandard. Deutsch gilt nur bei deutscher Systemsprache, sonst Englisch;
+  die Oberfläche lädt nach dem Wechsel einmal neu. Zahlen, Maße und Datumsangaben
+  folgen der gewählten Sprache.

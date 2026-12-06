@@ -846,7 +846,7 @@ dependencies = [
 
 [[package]]
 name = "threedlibrary"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "flate2",
  "rfd",

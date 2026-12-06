@@ -80,10 +80,36 @@ struct Config {
     window_maximized: bool,
     #[serde(default = "default_update_url")]
     update_url: String,
+    // "system", "de" oder "en" – was in den Einstellungen gewählt ist.
+    #[serde(default = "default_language")]
+    language: String,
+    // Aufgelöste Sprache für Tray und Systemdialoge ("de" oder "en").
+    #[serde(default = "default_language_resolved")]
+    language_resolved: String,
 }
 
 fn default_update_url() -> String {
     "https://github.com/xNeophytex/3DLibrary/releases/latest/download/update.json".to_string()
+}
+
+fn default_language() -> String {
+    "system".to_string()
+}
+
+fn default_language_resolved() -> String {
+    "de".to_string()
+}
+
+fn language_is_english(config: &Config) -> bool {
+    config.language_resolved == "en"
+}
+
+fn language_is_english_for(app: &tauri::AppHandle) -> bool {
+    app.state::<AppState>()
+        .config
+        .lock()
+        .map(|config| language_is_english(&config))
+        .unwrap_or(false)
 }
 
 fn default_sort() -> String {
@@ -143,6 +169,7 @@ struct SettingsPayload {
     view: String,
     columns: u32,
     update_url: String,
+    language: String,
 }
 
 #[derive(Serialize, Clone)]
@@ -598,6 +625,7 @@ fn build_state(state: &AppState) -> StatePayload {
             view: config.view.clone(),
             columns: config.columns,
             update_url: config.update_url.clone(),
+            language: config.language.clone(),
         },
         slicers: config.slicers,
         active_slicer: config.active_slicer,
@@ -1141,10 +1169,15 @@ fn start_single_instance(app: tauri::AppHandle, listener: TcpListener) {
     });
 }
 
+fn tray_menu(app: &tauri::AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
+    let english = language_is_english_for(app);
+    let open = MenuItemBuilder::with_id("open", if english { "Open" } else { "Öffnen" }).build(app)?;
+    let quit = MenuItemBuilder::with_id("quit", if english { "Quit" } else { "Beenden" }).build(app)?;
+    MenuBuilder::new(app).items(&[&open, &quit]).build()
+}
+
 fn build_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
-    let open = MenuItemBuilder::with_id("open", "Öffnen").build(app)?;
-    let quit = MenuItemBuilder::with_id("quit", "Beenden").build(app)?;
-    let menu = MenuBuilder::new(app).items(&[&open, &quit]).build()?;
+    let menu = tray_menu(app)?;
 
     let mut builder = TrayIconBuilder::with_id("main")
         .menu(&menu)
@@ -1172,6 +1205,16 @@ fn build_tray(app: &tauri::AppHandle) -> tauri::Result<()> {
 
     builder.build(app)?;
     Ok(())
+}
+
+// Sprachwechsel: das Menü des bereits vorhandenen Tray-Symbols austauschen.
+fn update_tray(app: &tauri::AppHandle) {
+    let Ok(menu) = tray_menu(app) else {
+        return;
+    };
+    if let Some(tray) = app.tray_by_id("main") {
+        let _ = tray.set_menu(Some(menu));
+    }
 }
 
 fn autostart_value() -> Option<String> {
@@ -2046,18 +2089,28 @@ async fn browse_directory(path: Option<String>) -> Result<BrowseListing, String>
 }
 
 #[tauri::command]
-async fn pick_folder() -> Result<Option<String>, String> {
+async fn pick_folder(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    let english = language_is_english_for(&app);
     Ok(rfd::FileDialog::new()
-        .set_title("Ordner für die 3DLibrary wählen")
+        .set_title(if english {
+            "Choose a folder for 3DLibrary"
+        } else {
+            "Ordner für die 3DLibrary wählen"
+        })
         .pick_folder()
         .map(|path| path.to_string_lossy().to_string()))
 }
 
 #[tauri::command]
-async fn pick_exe() -> Result<Option<String>, String> {
+async fn pick_exe(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    let english = language_is_english_for(&app);
     Ok(rfd::FileDialog::new()
-        .set_title("Slicer-Programm wählen")
-        .add_filter("Programme", &["exe"])
+        .set_title(if english {
+            "Choose the slicer program"
+        } else {
+            "Slicer-Programm wählen"
+        })
+        .add_filter(if english { "Programs" } else { "Programme" }, &["exe"])
         .pick_file()
         .map(|path| path.to_string_lossy().to_string()))
 }
@@ -3237,6 +3290,29 @@ async fn set_update_url(app: tauri::AppHandle, url: String) -> Result<StatePaylo
 }
 
 #[tauri::command]
+async fn set_language(
+    app: tauri::AppHandle,
+    language: String,
+    resolved: String,
+) -> Result<StatePayload, String> {
+    let state = app.state::<AppState>();
+    let preference = match language.trim() {
+        "de" => "de",
+        "en" => "en",
+        _ => "system",
+    };
+    let concrete = if resolved.trim() == "en" { "en" } else { "de" };
+    {
+        let mut config = state.config.lock().unwrap();
+        config.language = preference.to_string();
+        config.language_resolved = concrete.to_string();
+    }
+    persist(&state);
+    update_tray(&app);
+    Ok(build_state(&state))
+}
+
+#[tauri::command]
 async fn check_update(app: tauri::AppHandle) -> Result<UpdateInfo, String> {
     let state = app.state::<AppState>();
     let url = state.config.lock().unwrap().update_url.trim().to_string();
@@ -3451,6 +3527,7 @@ fn main() {
             set_collection_members,
             set_view,
             set_update_url,
+            set_language,
             check_update,
             install_update
         ])
