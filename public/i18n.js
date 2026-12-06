@@ -144,7 +144,6 @@ const DICT = {
   'Sammlung umbenennen': 'Rename collection',
   'Sammlung löschen': 'Delete collection',
   'Zu Sammlung hinzufügen': 'Add to collection',
-  'In den Papierkorb': 'Move to trash',
 
   // Einstellungen
   'Programm': 'Program',
@@ -339,7 +338,8 @@ export function languageOptions() {
   return options.map((item) => ({
     key: item.key,
     // Deutsch und English stehen in ihrer eigenen Sprache, der Systemeintrag nicht.
-    label: item.key === 'system' ? translateCore(item.label) : item.label,
+    // t() übersetzt nur im englischen Modus – im deutschen bleibt „Systemstandard“.
+    label: t(item.label),
   }));
 }
 

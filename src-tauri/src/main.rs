@@ -3382,8 +3382,10 @@ async fn install_update(app: tauri::AppHandle, url: String) -> Result<(), String
         });
     }
 
+    // Die Adresse aus update.json zeigt auf den Setup-Installer; dessen Name im
+    // temporären Ordner enthält „setup“ nicht mehr, deshalb entscheidet die URL.
     let mut command = Command::new(&target);
-    if target.to_string_lossy().to_lowercase().contains("setup") {
+    if url.to_lowercase().contains("setup") {
         command.arg("/S");
     }
     command
