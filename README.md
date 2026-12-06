@@ -1,5 +1,89 @@
 # 3DLibrary
 
+**English** · [Deutsch](#deutsch)
+
+Local library for 3D printing files on Windows: scans your folders for STL, 3MF,
+OBJ, STEP/STP and AMF files, shows previews and dimensions, and hands models
+straight to the slicer. No cloud, no accounts – everything stays on your machine.
+
+Created by xNeophytex.
+
+## Features
+
+- Connect folders (subfolders included automatically), exclude folders, missing folders are flagged
+- Cards with a 3D preview for STL, 3MF and OBJ, plus dimensions and file size
+- STEP/STP and AMF are found and handed to the slicer, but not shown in 3D
+- 360° detail view with drag to rotate, 3MF plate selection
+- Search across names, notes and collection names; filter by format, favorites, new, large, printed/unprinted
+- Sort by name, date or size, tile or row view, number of columns
+- Create, rename and delete collections; assign models by drag & drop or multi-selection
+- Notes per model, print history ("Recently printed"), favorites, history
+- Send to the slicer individually or in bulk, custom start arguments per slicer, slicer detection
+- Rename, move, recycle bin (bulk actions included)
+- Tray operation, autostart, Explorer context menu, optional update check
+- Interface in German or English, plus "System default" (follows the system language)
+- Settings, favorites and collections survive renaming and moving files
+- Previews are cached on disk (and reused on the next start)
+
+## Requirements
+
+- Windows 10/11 with the WebView2 runtime
+- To build: Rust (stable) and Node with the project dependencies and the Tauri CLI
+
+## Building
+
+```bash
+npm install
+npm run dev      # development window
+npm run build    # build the release
+```
+
+Clippy runs over the Rust part before every build; a warning aborts the build.
+Run `rustup component add clippy` once to enable it. Check separately with
+`npm run lint:rust`.
+
+Result:
+
+- `src-tauri/target/release/3dlibrary.exe`
+- `src-tauri/target/release/bundle/nsis/3DLibrary_1.0.3_x64-setup.exe`
+
+For the portable variant, rename the EXE so that "portable" appears in the name
+(e.g. `3DLibrary-portable.exe`); it then keeps its `config.json` next to the EXE.
+
+## Where the data lives
+
+- Settings: `%APPDATA%\de.3dlibrary.app\config.json`
+- Previews: `%LOCALAPPDATA%\de.3dlibrary.app\thumbs`
+- Portable: `config.json` next to the EXE
+
+The identifier `de.3dlibrary.app` stays unchanged on purpose, so settings
+and previews survive renaming the program.
+
+## Notes
+
+- The 3D preview loads files up to 120 MB automatically; larger ones can still be
+  generated in the detail pane on purpose, hard-limited to 512 MB.
+- Updates are only downloaded over `https://`. There is no signature check – the
+  only thing that matters is that the sole source is the own release at
+  `github.com/xNeophytex/3DLibrary`.
+- The update address defaults to
+  `https://github.com/xNeophytex/3DLibrary/releases/latest/download/update.json`
+  (an empty field means the same). So when releasing, upload `update.json` with
+  `version`, `notes` and `url` (setup EXE) as well, then the old version finds the
+  update. A different address can be entered in the settings.
+- The language is set under Settings → Program: German, English or system
+  default. German applies only with a German system language, otherwise English;
+  the interface reloads once after switching. Numbers, dimensions and dates follow
+  the chosen language.
+
+## License
+
+MIT – see [LICENSE](LICENSE).
+
+---
+
+# Deutsch
+
 Lokale Bibliothek für 3D-Druckdateien unter Windows: durchsucht deine Ordner nach
 STL-, 3MF-, OBJ-, STEP/STP- und AMF-Dateien, zeigt Vorschaubilder und Maße und
 übergibt Modelle direkt an den Slicer. Keine Cloud, keine Konten – alles bleibt
@@ -75,3 +159,7 @@ Einstellungen und Vorschaubilder beim Umbenennen des Programms erhalten bleiben.
   Systemstandard. Deutsch gilt nur bei deutscher Systemsprache, sonst Englisch;
   die Oberfläche lädt nach dem Wechsel einmal neu. Zahlen, Maße und Datumsangaben
   folgen der gewählten Sprache.
+
+## Lizenz
+
+MIT – siehe [LICENSE](LICENSE).
