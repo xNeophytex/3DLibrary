@@ -87,6 +87,7 @@ const state = {
   viewMode: 'grid',
   columns: 0,
   updateUrl: '',
+  skippedUpdate: '',
 };
 
 const QUICK_FILTERS = [
@@ -244,6 +245,7 @@ function applyState(data) {
       ? Math.min(8, Math.max(0, state.settings.columns))
       : 0;
     state.updateUrl = state.settings.updateUrl || '';
+    state.skippedUpdate = state.settings.skippedUpdate || '';
     state.sort = {
       field: state.settings.sort === 'name' || state.settings.sort === 'size' ? state.settings.sort : 'date',
       dir: state.settings.sortDir === 'asc' ? 'asc' : 'desc',
@@ -595,7 +597,7 @@ function renderSidebar() {
     : '<div style="color:#6f737e;font-size:12.5px;padding:4px 12px 0">Noch keine Ordner</div>';
 
   sidebar.innerHTML = `<div class="logo-row">
-      <div class="logo-mark">${ICON.cube}</div>
+      <div class="logo-mark"><img src="logo.png" alt=""></div>
       <div class="logo-text">Bibliothek</div>
     </div>
     <nav class="nav-list">
@@ -1825,6 +1827,16 @@ async function checkForUpdate() {
   }
 }
 
+async function startUpdate(url) {
+  if (!url) return;
+  try {
+    await call('install_update', { url });
+    toast('Installer startet – die App beendet sich', 'ok');
+  } catch (error) {
+    toast(error.message, 'error');
+  }
+}
+
 async function installUpdate() {
   const button = document.querySelector('[data-action="install-update"]');
   const url = button?.dataset.url;
@@ -1836,13 +1848,41 @@ async function installUpdate() {
     danger: true,
   });
   if (!proceed) return;
+  await startUpdate(url);
+}
 
-  try {
-    await call('install_update', { url });
-    toast('Installer startet – die App beendet sich', 'ok');
-  } catch (error) {
-    toast(error.message, 'error');
-  }
+/* Hinweis beim Start: Version nennen und Download direkt anbieten. */
+function askUpdate(info) {
+  let settle = () => {};
+  let decide = () => {};
+  const action = info.url
+    ? '<button class="btn-primary" id="updateNow" type="button">Jetzt installieren</button>'
+    : '';
+  const modal = openModal({
+    title: 'Update verfügbar',
+    onClose: () => settle('later'),
+    width: 460,
+    body: `<p class="modal-hint">Version ${esc(info.version)} ist verfügbar. Installiert ist Version ${esc(info.current)}.</p>${
+      info.notes ? `<p class="modal-hint">${esc(info.notes)}</p>` : ''
+    }`,
+    footer: `<button class="btn-secondary" id="updateLater" type="button">Später</button>${action}`,
+  });
+
+  const el = modal.el;
+
+  return new Promise((resolve) => {
+    let done = false;
+    function finish(result) {
+      if (done) return;
+      done = true;
+      modal.close();
+      resolve(result);
+    }
+    settle = () => finish('later');
+    decide = finish;
+    el.querySelector('#updateLater').addEventListener('click', () => decide('later'));
+    el.querySelector('#updateNow')?.addEventListener('click', () => decide('install'));
+  });
 }
 
 /* ------------------------------------------------------------------------ Dialoge */
@@ -2139,6 +2179,17 @@ function openSettingsModal(section = '') {
         ${duplicatesHtml}
       </section>`;
 
+    const fontSizeHtml = `<section class="settings-section">
+        <h3>Darstellung</h3>
+        <div class="settings-row">
+          <div class="settings-main"><b>Schriftgröße</b><span>Gilt für die gesamte Oberfläche.</span></div>
+          <div class="segmented" id="fontSizeCtl">${FONT_SIZES.map(
+            (item) =>
+              `<button type="button" data-font-choice="${item.key}" class="${currentFontSize() === item.key ? 'on' : ''}">${esc(item.label)}</button>`,
+          ).join('')}</div>
+        </div>
+      </section>`;
+
     const languageHtml = `<section class="settings-section">
         <h3>Sprache</h3>
         <div class="segmented" id="langCtl">${languageOptions()
@@ -2181,7 +2232,7 @@ function openSettingsModal(section = '') {
       <section class="settings-section">
         <h3>Updates</h3>
         <div class="settings-row">
-          <div class="settings-main"><b>Version</b><span class="mono">${esc(settings.version || '1.0.5')}${settings.portable ? ' · portable' : ''}</span></div>
+          <div class="settings-main"><b>Version</b><span class="mono">${esc(settings.version || '1.0.6')}${settings.portable ? ' · portable' : ''}</span></div>
         </div>
         <div class="field-row">
           <input class="input mono" id="updateUrl" placeholder="https://…/update.json" value="${escAttr(state.updateUrl || '')}" spellcheck="false">
@@ -2203,7 +2254,7 @@ function openSettingsModal(section = '') {
         </div>
       </section>`;
 
-    const tabHtml = tab === 'bibliothek' ? libraryHtml : `${languageHtml}${programHtml}`;
+    const tabHtml = tab === 'bibliothek' ? libraryHtml : `${fontSizeHtml}${languageHtml}${programHtml}`;
     body.innerHTML = `<div class="segmented settings-tabs">${SETTINGS_TABS.map(
       (item) =>
         `<button type="button" data-settings-tab="${item.key}" class="${tab === item.key ? 'on' : ''}">${item.label}</button>`,
@@ -2224,6 +2275,13 @@ function openSettingsModal(section = '') {
         tab = tabButton.dataset.settingsTab;
         paint();
       }
+      return;
+    }
+
+    const fontSizeButton = event.target.closest('[data-font-choice]');
+    if (fontSizeButton) {
+      applyFontSize(fontSizeButton.dataset.fontChoice, true);
+      paint();
       return;
     }
 
@@ -2419,6 +2477,32 @@ function applyTheme(theme, remember = true) {
 
 function toggleTheme() {
   applyTheme(currentTheme() === 'light' ? 'dark' : 'light', true);
+}
+
+/* --------------------------------------------------------------- Schriftgröße */
+
+const FONT_SIZE_KEY = '3dlibrary.fontSize';
+const FONT_SIZES = [
+  { key: 'small', label: 'Klein' },
+  { key: 'normal', label: 'Normal' },
+  { key: 'large', label: 'Groß' },
+];
+
+function currentFontSize() {
+  const key = document.documentElement.dataset.fontSize;
+  return FONT_SIZES.some((item) => item.key === key) ? key : 'normal';
+}
+
+function applyFontSize(key, remember = true) {
+  const choice = FONT_SIZES.some((item) => item.key === key) ? key : 'normal';
+  document.documentElement.dataset.fontSize = choice;
+  if (remember) {
+    try {
+      localStorage.setItem(FONT_SIZE_KEY, choice);
+    } catch (error) {
+      /* Ohne Speicher gilt die Größe nur für diesen Lauf. */
+    }
+  }
 }
 
 /* ------------------------------------------------------------- Panel-Breiten */
@@ -3214,6 +3298,7 @@ function bindTauriEvents() {
 async function init() {
   initI18n();
   applyTheme(currentTheme(), false);
+  applyFontSize(currentFontSize(), false);
   restorePanelWidths();
   bindWindowControls();
   bindEvents();
@@ -3238,14 +3323,22 @@ async function init() {
 
   if (state.updateUrl) {
     call('check_update')
-      .then((info) => {
-        if (info?.available) {
-          if (updateDot) {
-            updateDot.hidden = false;
-            updateDot.title = `Version ${info.version} verfügbar`;
-          }
-          toast(`Version ${info.version} verfügbar – Einstellungen → Updates`, 'info');
+      .then(async (info) => {
+        if (!info?.available) return;
+        if (updateDot) {
+          updateDot.hidden = false;
+          updateDot.title = `Version ${info.version} verfügbar`;
         }
+        // Für diese Version wurde schon „Später“ gewählt – nur der Punkt bleibt.
+        if (info.version === state.skippedUpdate) return;
+
+        const choice = await askUpdate(info);
+        if (choice === 'install') {
+          await startUpdate(info.url);
+          return;
+        }
+        state.skippedUpdate = info.version;
+        call('set_skipped_update', { version: info.version }).catch(() => {});
       })
       .catch(() => {});
   }

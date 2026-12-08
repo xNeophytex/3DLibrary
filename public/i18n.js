@@ -31,6 +31,10 @@ const DICT = {
   'Einstellungen': 'Settings',
   'Helles Design': 'Light theme',
   'Dunkles Design': 'Dark theme',
+  'Darstellung': 'Appearance',
+  'Schriftgröße': 'Font size',
+  'Klein': 'Small',
+  'Gilt für die gesamte Oberfläche.': 'Applies to the whole interface.',
   'Als Favorit markieren': 'Mark as favorite',
   'Ziehen zum Ändern der Breite': 'Drag to change the width',
   'Bereinigen (Metadaten entfernen)': 'Clean up (remove metadata)',
@@ -222,6 +226,9 @@ const DICT = {
   'Erstellt von xNeophytex': 'Created by xNeophytex',
   'Update installieren': 'Install update',
   'Update herunterladen und installieren? Die App wird dafür beendet.': 'Download and install the update? The app will close for this.',
+  'Update verfügbar': 'Update available',
+  'Jetzt installieren': 'Install now',
+  'Später': 'Later',
 
   // Meldungen
   'Ordner hinzugefügt': 'Folder added',
@@ -293,6 +300,7 @@ const PATTERNS = [
   [/^Version (.+) ist aktuell\.$/, 'Version $1 is up to date.'],
   [/^Version (.+) verfügbar – Einstellungen → Updates$/, 'Version $1 available – Settings → Updates'],
   [/^Version (.+) verfügbar$/, 'Version $1 available'],
+  [/^Version (.+) ist verfügbar\. Installiert ist Version (.+)\.$/, 'Version $1 is available. Version $2 is installed.'],
   [/^Index aktualisiert – (.+) Modelle$/, 'Index refreshed – $1 models'],
   [/^Platte (.+) als Vorschau$/, 'Plate $1 as preview'],
   [/^Platte (.+)$/, 'Plate $1'],

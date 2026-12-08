@@ -82,6 +82,9 @@ struct Config {
     window_maximized: bool,
     #[serde(default = "default_update_url")]
     update_url: String,
+    // Version, für die der Start-Dialog mit „Später“ weggeklickt wurde.
+    #[serde(default)]
+    skipped_update: String,
     // "system", "de" oder "en" – was in den Einstellungen gewählt ist.
     #[serde(default = "default_language")]
     language: String,
@@ -188,6 +191,7 @@ struct SettingsPayload {
     view: String,
     columns: u32,
     update_url: String,
+    skipped_update: String,
     language: String,
     clean_backup_dir: String,
     clean_aux: bool,
@@ -646,6 +650,7 @@ fn build_state(state: &AppState) -> StatePayload {
             view: config.view.clone(),
             columns: config.columns,
             update_url: config.update_url.clone(),
+            skipped_update: config.skipped_update.clone(),
             language: config.language.clone(),
             clean_backup_dir: clean_backup_dir(state, &config)
                 .to_string_lossy()
@@ -3652,6 +3657,17 @@ async fn set_update_url(app: tauri::AppHandle, url: String) -> Result<StatePaylo
 }
 
 #[tauri::command]
+async fn set_skipped_update(app: tauri::AppHandle, version: String) -> Result<(), String> {
+    let state = app.state::<AppState>();
+    {
+        let mut config = state.config.lock().unwrap();
+        config.skipped_update = version.trim().to_string();
+    }
+    persist(&state);
+    Ok(())
+}
+
+#[tauri::command]
 async fn set_language(
     app: tauri::AppHandle,
     language: String,
@@ -3910,6 +3926,7 @@ fn main() {
             set_collection_members,
             set_view,
             set_update_url,
+            set_skipped_update,
             set_language,
             check_update,
             install_update

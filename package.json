@@ -1,13 +1,13 @@
 {
   "name": "3dlibrary",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "private": true,
   "description": "Lokale 3DLibrary für STL-, 3MF-, OBJ- und STEP-Dateien",
   "scripts": {
     "dev": "tauri dev",
     "build": "tauri build",
     "lint:rust": "node scripts/lint-rust.mjs",
-    "icon": "tauri icon assets/icon.svg -o src-tauri/icons"
+    "icon": "tauri icon assets/icon.png -o src-tauri/icons"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.0",

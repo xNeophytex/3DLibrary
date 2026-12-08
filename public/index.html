@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>3DLibrary</title>
+<link rel="icon" href="logo.png">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="styles.css">
 <script>
@@ -11,6 +12,9 @@
   try {
     document.documentElement.dataset.theme =
       localStorage.getItem('3dlibrary.theme') === 'light' ? 'light' : 'dark';
+    var fontSize = localStorage.getItem('3dlibrary.fontSize');
+    document.documentElement.dataset.fontSize =
+      fontSize === 'small' || fontSize === 'large' ? fontSize : 'normal';
   } catch (error) {
     document.documentElement.dataset.theme = 'dark';
   }
@@ -66,7 +70,7 @@
 
 <div class="app">
   <header class="titlebar" data-tauri-drag-region>
-    <div class="brand" data-tauri-drag-region><span class="brand-mark"></span>3DLibrary</div>
+    <div class="brand" data-tauri-drag-region><img class="brand-mark" src="logo.png" alt="" draggable="false">3DLibrary</div>
     <div class="titlebar-actions">
       <button id="btnTheme" class="icon-btn" title="Helles Design" aria-label="Helles Design">
         <svg class="icon-sun" width="16" height="16"><use href="#i-sun"/></svg>
