@@ -218,7 +218,7 @@ const DICT = {
   'Ordner für die 3DLibrary wählen': 'Choose a folder for 3DLibrary',
   'Slicer-Programm wählen': 'Choose the slicer program',
   'Nach Updates suchen': 'Check for updates',
-  'Die Adresse verweist auf eine kleine JSON-Datei mit Version, Download-Link und Hinweisen.': 'The address points to a small JSON file with version, download link and notes.',
+  'Die Adresse zeigt auf das neueste GitHub-Release; Version, Hinweise und der Installer werden von dort gelesen.': 'The address points to the latest GitHub release; version, notes and the installer are read from there.',
   'wird beim Öffnen durch den Dateipfad ersetzt.': 'is replaced by the file path when opening.',
   'Version': 'Version',
   'Konfiguration': 'Configuration',

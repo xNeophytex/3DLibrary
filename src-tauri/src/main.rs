@@ -102,7 +102,8 @@ struct Config {
 }
 
 fn default_update_url() -> String {
-    "https://github.com/xNeophytex/3DLibrary/releases/latest/download/update.json".to_string()
+    // GitHub liefert Version, Hinweise und Assets des neuesten Releases als JSON.
+    "https://api.github.com/repos/xNeophytex/3DLibrary/releases/latest".to_string()
 }
 
 fn default_language() -> String {
@@ -343,6 +344,13 @@ fn load_config(path: &Path) -> Config {
     // Auch bestehende Konfigurationen ohne eingetragene Adresse bekommen die
     // Standard-Adresse, damit die automatische Prüfung beim Start greift.
     if config.update_url.trim().is_empty() {
+        config.update_url = default_update_url();
+    }
+    // Frühere Versionen lasen eine update.json; jetzt kommt dieselbe Auskunft
+    // direkt von der GitHub-API, ohne zusätzliche Datei im Release.
+    if config.update_url.trim()
+        == "https://github.com/xNeophytex/3DLibrary/releases/latest/download/update.json"
+    {
         config.update_url = default_update_url();
     }
     config
@@ -3592,6 +3600,45 @@ struct UpdateInfo {
     url: String,
 }
 
+/* Erster Satz des Release-Textes – im Dialog steht nur eine Zeile. */
+fn first_line(text: &str) -> String {
+    text.lines()
+        .map(|line| {
+            line.trim()
+                .trim_start_matches('#')
+                .trim_start_matches('*')
+                .trim()
+        })
+        .find(|line| !line.is_empty())
+        .unwrap_or_default()
+        .to_string()
+}
+
+/* Download-Link zum Setup-Installer aus den Assets des GitHub-Releases. */
+fn release_asset_url(value: &serde_json::Value) -> String {
+    let mut fallback = String::new();
+    let Some(assets) = value.get("assets").and_then(|item| item.as_array()) else {
+        return fallback;
+    };
+    for asset in assets {
+        let name = asset
+            .get("name")
+            .and_then(|item| item.as_str())
+            .unwrap_or_default();
+        let url = asset
+            .get("browser_download_url")
+            .and_then(|item| item.as_str())
+            .unwrap_or_default();
+        if name.ends_with("_x64-setup.exe") {
+            return url.to_string();
+        }
+        if fallback.is_empty() && name.to_lowercase().ends_with(".exe") {
+            fallback = url.to_string();
+        }
+    }
+    fallback
+}
+
 fn version_parts(value: &str) -> Vec<u64> {
     value
         .trim()
@@ -3705,11 +3752,44 @@ async fn check_update(app: tauri::AppHandle) -> Result<UpdateInfo, String> {
     let value = serde_json::from_str::<serde_json::Value>(text.trim())
         .map_err(|_| "Antwort der Update-Adresse ist kein JSON".to_string())?;
 
-    let version = value
-        .get("version")
-        .and_then(|item| item.as_str())
-        .unwrap_or_default()
-        .to_string();
+    // GitHub-Release (tag_name/body/assets) oder ein eigener kleiner Aufbau
+    // (version/notes/url) – beides wird gelesen.
+    let (version, notes, download) = if value.get("tag_name").is_some() {
+        (
+            value
+                .get("tag_name")
+                .and_then(|item| item.as_str())
+                .unwrap_or_default()
+                .trim()
+                .trim_start_matches('v')
+                .to_string(),
+            value
+                .get("body")
+                .and_then(|item| item.as_str())
+                .map(first_line)
+                .unwrap_or_default(),
+            release_asset_url(&value),
+        )
+    } else {
+        (
+            value
+                .get("version")
+                .and_then(|item| item.as_str())
+                .unwrap_or_default()
+                .to_string(),
+            value
+                .get("notes")
+                .and_then(|item| item.as_str())
+                .unwrap_or_default()
+                .to_string(),
+            value
+                .get("url")
+                .and_then(|item| item.as_str())
+                .unwrap_or_default()
+                .to_string(),
+        )
+    };
+
     if version.is_empty() {
         return Err("Im Update fehlt die Version".to_string());
     }
@@ -3719,16 +3799,8 @@ async fn check_update(app: tauri::AppHandle) -> Result<UpdateInfo, String> {
         available: newer_version(&version, &current),
         version,
         current,
-        notes: value
-            .get("notes")
-            .and_then(|item| item.as_str())
-            .unwrap_or_default()
-            .to_string(),
-        url: value
-            .get("url")
-            .and_then(|item| item.as_str())
-            .unwrap_or_default()
-            .to_string(),
+        notes,
+        url: download,
     })
 }
 
@@ -3760,7 +3832,7 @@ async fn install_update(app: tauri::AppHandle, url: String) -> Result<(), String
         });
     }
 
-    // Die Adresse aus update.json zeigt auf den Setup-Installer; dessen Name im
+    // Die Adresse aus dem Release zeigt auf den Setup-Installer; dessen Name im
     // temporären Ordner enthält „setup“ nicht mehr, deshalb entscheidet die URL.
     let mut command = Command::new(&target);
     if url.to_lowercase().contains("setup") {

@@ -68,11 +68,12 @@ and previews survive renaming the program.
 - Updates are only downloaded over `https://`. There is no signature check – the
   only thing that matters is that the sole source is the own release at
   `github.com/xNeophytex/3DLibrary`.
-- The update address defaults to
-  `https://github.com/xNeophytex/3DLibrary/releases/latest/download/update.json`
-  (an empty field means the same). So when releasing, upload `update.json` with
-  `version`, `notes` and `url` (setup EXE) as well, then the old version finds the
-  update. A different address can be entered in the settings.
+- The update check reads the latest release from the GitHub API
+  (`https://api.github.com/repos/xNeophytex/3DLibrary/releases/latest`):
+  version and notes come from the release, the download is its setup asset. No
+  extra `update.json` is needed. The unauthenticated API allows 60 requests per
+  hour and IP, which is plenty for one check per start. A different address can be
+  entered in the settings.
 - The language is set under Settings → Program: German, English or system
   default. German applies only with a German system language, otherwise English;
   the interface reloads once after switching. Numbers, dimensions and dates follow
@@ -153,12 +154,12 @@ Einstellungen und Vorschaubilder beim Umbenennen des Programms erhalten bleiben.
 - Updates werden nur über `https://` geladen. Eine Signaturprüfung gibt es nicht –
   maßgeblich ist, dass nur das eigene Release unter
   `github.com/xNeophytex/3DLibrary` als Quelle dient.
-- Die Update-Adresse ist standardmäßig
-  `https://github.com/xNeophytex/3DLibrary/releases/latest/download/update.json`
-  (ein leeres Feld bedeutet dasselbe). Beim Release also `update.json` mit
-  `version`, `notes` und `url` (Setup-EXE) mit hochladen, dann findet die alte
-  Version das Update. Eine abweichende Adresse lässt sich in den Einstellungen
-  eintragen.
+- Die Update-Prüfung liest das neueste Release über die GitHub-API
+  (`https://api.github.com/repos/xNeophytex/3DLibrary/releases/latest`):
+  Version und Hinweise kommen von dort, der Download ist das Setup-Asset des
+  Releases. Eine eigene `update.json` ist nicht mehr nötig. Die API ohne Anmeldung
+  erlaubt 60 Abfragen pro Stunde und IP, für eine Prüfung pro Start reicht das
+  leicht. Eine abweichende Adresse lässt sich in den Einstellungen eintragen.
 - Die Sprache steht in den Einstellungen unter „Programm“: Deutsch, English oder
   Systemstandard. Deutsch gilt nur bei deutscher Systemsprache, sonst Englisch;
   die Oberfläche lädt nach dem Wechsel einmal neu. Zahlen, Maße und Datumsangaben

@@ -2232,17 +2232,17 @@ function openSettingsModal(section = '') {
       <section class="settings-section">
         <h3>Updates</h3>
         <div class="settings-row">
-          <div class="settings-main"><b>Version</b><span class="mono">${esc(settings.version || '1.0.6')}${settings.portable ? ' · portable' : ''}</span></div>
+          <div class="settings-main"><b>Version</b><span class="mono">${esc(settings.version || '1.0.7')}${settings.portable ? ' · portable' : ''}</span></div>
         </div>
         <div class="field-row">
-          <input class="input mono" id="updateUrl" placeholder="https://…/update.json" value="${escAttr(state.updateUrl || '')}" spellcheck="false">
+          <input class="input mono" id="updateUrl" placeholder="https://api.github.com/repos/…/releases/latest" value="${escAttr(state.updateUrl || '')}" spellcheck="false">
         </div>
         <div class="settings-actions">
           <button type="button" class="btn-secondary small" data-action="save-update-url">Adresse speichern</button>
           <button type="button" class="btn-secondary small" data-action="check-update">Nach Updates suchen</button>
           <button type="button" class="btn-primary small" data-action="install-update" hidden>Installieren</button>
         </div>
-        <p class="modal-hint" id="updateStatus">Die Adresse verweist auf eine kleine JSON-Datei mit Version, Download-Link und Hinweisen.</p>
+        <p class="modal-hint" id="updateStatus">Die Adresse zeigt auf das neueste GitHub-Release; Version, Hinweise und der Installer werden von dort gelesen.</p>
       </section>
       <section class="settings-section">
         <h3>Info</h3>
