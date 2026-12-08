@@ -1,5 +1,5 @@
 {
-  "version": "1.0.4",
-  "notes": "3MF bereinigen: Slicer-Metadaten und fremde Angaben im Modell entfernen – mit Sicherung, Prüfung und Rückgängig.",
-  "url": "https://github.com/xNeophytex/3DLibrary/releases/download/v1.0.4/3DLibrary_1.0.4_x64-setup.exe"
+  "version": "1.0.5",
+  "notes": "Einstellungen haben jetzt ein richtiges Zahnrad-Symbol – vorher sah der Button aus wie der Design-Schalter.",
+  "url": "https://github.com/xNeophytex/3DLibrary/releases/download/v1.0.5/3DLibrary_1.0.5_x64-setup.exe"
 }
