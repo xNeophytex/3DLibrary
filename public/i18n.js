@@ -22,6 +22,7 @@ const DICT = {
   'ORDNER': 'FOLDERS',
   'Neue Sammlung': 'New collection',
   'Noch keine Sammlung': 'No collections yet',
+  'Anlegen': 'Create',
   'Noch keine Ordner': 'No folders yet',
   'Index aktuell': 'Index up to date',
   'Stand': 'Updated',

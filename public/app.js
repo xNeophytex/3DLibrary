@@ -580,7 +580,7 @@ function renderSidebar() {
           </div>`;
         })
         .join('')
-    : '<div style="color:#6f737e;font-size:12.5px;padding:4px 12px 0">Noch keine Sammlung</div>';
+    : `<div class="sidebar-empty"><svg class="accent" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Noch keine Sammlung</span><button type="button" class="link-btn" data-new-collection>Anlegen</button></div>`;
 
   const folderItems = state.folders.length
     ? state.folders
@@ -594,7 +594,7 @@ function renderSidebar() {
           </div>`;
         })
         .join('')
-    : '<div style="color:#6f737e;font-size:12.5px;padding:4px 12px 0">Noch keine Ordner</div>';
+    : `<div class="sidebar-empty">${ICON.folder}<span>Noch keine Ordner</span><button type="button" class="link-btn" data-add-folder>Hinzufügen</button></div>`;
 
   sidebar.innerHTML = `<div class="logo-row">
       <div class="logo-mark"><img src="logo.png" alt=""></div>
@@ -617,7 +617,7 @@ function renderSidebar() {
     </nav>
     <div class="sidebar-foot">
       <div class="index-block">
-        <div class="index-row"><span>Index aktuell</span><span class="mono">${formatSize(totalBytes)}</span></div>
+        <div class="index-row"><span class="index-label"><i class="index-dot"></i>Index aktuell</span><span class="mono">${formatSize(totalBytes)}</span></div>
         <div class="bar"><div style="width:${fill.toFixed(1)}%"></div></div>
         ${state.stats?.scannedAt ? `<div class="index-row"><span>Stand</span><span class="mono">${formatStamp(state.stats.scannedAt)}</span></div>` : ''}
       </div>
@@ -2232,7 +2232,7 @@ function openSettingsModal(section = '') {
       <section class="settings-section">
         <h3>Updates</h3>
         <div class="settings-row">
-          <div class="settings-main"><b>Version</b><span class="mono">${esc(settings.version || '1.0.7')}${settings.portable ? ' · portable' : ''}</span></div>
+          <div class="settings-main"><b>Version</b><span class="mono">${esc(settings.version || '1.0.8')}${settings.portable ? ' · portable' : ''}</span></div>
         </div>
         <div class="field-row">
           <input class="input mono" id="updateUrl" placeholder="https://api.github.com/repos/…/releases/latest" value="${escAttr(state.updateUrl || '')}" spellcheck="false">
