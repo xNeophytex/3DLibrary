@@ -8,7 +8,10 @@ Local library for 3D printing files on Windows: scans your folders for STL, 3MF,
 OBJ, STEP/STP and AMF files, shows previews and dimensions, and hands models
 straight to the slicer. No cloud, no accounts – everything stays on your machine.
 
-Created by xNeophytex.
+- **Version:** 1.0.9
+- **Platform:** Windows 10/11 (x64), WebView2
+- **Author:** xNeophytex
+- **License:** MIT (see [LICENSE](LICENSE))
 
 ### Features
 
@@ -18,6 +21,7 @@ Created by xNeophytex.
 - 360° detail view with drag to rotate, 3MF plate selection
 - Search across names, notes and collection names; filter by format, favorites, new, large, printed/unprinted
 - Sort by name, date or size, tile or row view, number of columns
+- Dark and light theme, font size Small / Normal / Large
 - Create, rename and delete collections; assign models by drag & drop or multi-selection
 - Notes per model, print history ("Recently printed"), favorites, history
 - Send to the slicer individually or in bulk, custom start arguments per slicer, slicer detection
@@ -47,7 +51,7 @@ Run `rustup component add clippy` once to enable it. Check separately with
 Result:
 
 - `src-tauri/target/release/3dlibrary.exe`
-- `src-tauri/target/release/bundle/nsis/3DLibrary_1.0.3_x64-setup.exe`
+- `src-tauri/target/release/bundle/nsis/3DLibrary_1.0.9_x64-setup.exe`
 
 For the portable variant, rename the EXE so that "portable" appears in the name
 (e.g. `3DLibrary-portable.exe`); it then keeps its `config.json` next to the EXE.
@@ -74,6 +78,7 @@ and previews survive renaming the program.
   extra `update.json` is needed. The unauthenticated API allows 60 requests per
   hour and IP, which is plenty for one check per start. A different address can be
   entered in the settings.
+- The Windows EXE files are not signed. SmartScreen can show a warning on first start.
 - The language is set under Settings → Program: German, English or system
   default. German applies only with a German system language, otherwise English;
   the interface reloads once after switching. Numbers, dimensions and dates follow
@@ -83,7 +88,7 @@ and previews survive renaming the program.
 
 MIT – see [LICENSE](LICENSE).
 
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/xNeophytex)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/xneophytex)
 
 ---
 
@@ -94,7 +99,10 @@ STL-, 3MF-, OBJ-, STEP/STP- und AMF-Dateien, zeigt Vorschaubilder und Maße und
 übergibt Modelle direkt an den Slicer. Keine Cloud, keine Konten – alles bleibt
 auf dem Rechner.
 
-Erstellt von xNeophytex.
+- **Version:** 1.0.9
+- **Plattform:** Windows 10/11 (x64), WebView2
+- **Autor:** xNeophytex
+- **Lizenz:** MIT (siehe [LICENSE](LICENSE))
 
 ### Funktionen
 
@@ -104,6 +112,7 @@ Erstellt von xNeophytex.
 - 360°-Detailansicht mit Ziehen zum Drehen, 3MF-Plattenauswahl
 - Suche über Namen, Notizen und Sammlungsnamen; Filter nach Format, Favoriten, Neu, Groß, Gedruckt/Ungedruckt
 - Sortierung nach Name, Datum oder Größe, Kachel- oder Zeilenansicht, Spaltenzahl
+- Dunkles und helles Design, Schriftgröße Klein / Normal / Groß
 - Sammlungen anlegen, umbenennen, löschen; Modelle per Drag & Drop oder Mehrfachauswahl zuordnen
 - Notizen je Modell, Druckverlauf („Zuletzt gedruckt"), Favoriten, Verlauf
 - Slicer-Übergabe einzeln oder gesammelt, eigene Startargumente je Slicer, Slicer-Erkennung
@@ -133,7 +142,7 @@ Dafür einmalig `rustup component add clippy` ausführen. Separat prüfen:
 Ergebnis:
 
 - `src-tauri/target/release/3dlibrary.exe`
-- `src-tauri/target/release/bundle/nsis/3DLibrary_1.0.3_x64-setup.exe`
+- `src-tauri/target/release/bundle/nsis/3DLibrary_1.0.9_x64-setup.exe`
 
 Für die portable Variante die EXE so umbenennen, dass „portable" im Namen steht
 (z. B. `3DLibrary-portable.exe`); sie legt ihre `config.json` dann neben die EXE.
@@ -157,9 +166,11 @@ Einstellungen und Vorschaubilder beim Umbenennen des Programms erhalten bleiben.
 - Die Update-Prüfung liest das neueste Release über die GitHub-API
   (`https://api.github.com/repos/xNeophytex/3DLibrary/releases/latest`):
   Version und Hinweise kommen von dort, der Download ist das Setup-Asset des
-  Releases. Eine eigene `update.json` ist nicht mehr nötig. Die API ohne Anmeldung
+  Releases. Eine eigene `update.json` ist nicht nötig. Die API ohne Anmeldung
   erlaubt 60 Abfragen pro Stunde und IP, für eine Prüfung pro Start reicht das
   leicht. Eine abweichende Adresse lässt sich in den Einstellungen eintragen.
+- Die Windows-EXE-Dateien sind nicht signiert. SmartScreen kann beim ersten Start
+  eine Warnung zeigen.
 - Die Sprache steht in den Einstellungen unter „Programm“: Deutsch, English oder
   Systemstandard. Deutsch gilt nur bei deutscher Systemsprache, sonst Englisch;
   die Oberfläche lädt nach dem Wechsel einmal neu. Zahlen, Maße und Datumsangaben
@@ -169,4 +180,4 @@ Einstellungen und Vorschaubilder beim Umbenennen des Programms erhalten bleiben.
 
 MIT – siehe [LICENSE](LICENSE).
 
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/xNeophytex)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20me-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/xneophytex)

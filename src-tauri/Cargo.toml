@@ -1,6 +1,6 @@
 [package]
 name = "threedlibrary"
-version = "1.0.8"
+version = "1.0.9"
 description = "Lokale 3DLibrary für 3D-Druckdateien"
 edition = "2021"
 rust-version = "1.77"
