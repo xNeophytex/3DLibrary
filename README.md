@@ -8,7 +8,7 @@ Local library for 3D printing files on Windows: scans your folders for STL, 3MF,
 OBJ, STEP/STP and AMF files, shows previews and dimensions, and hands models
 straight to the slicer. No cloud, no accounts – everything stays on your machine.
 
-- **Version:** 1.0.9
+- **Version:** 1.0.10
 - **Platform:** Windows 10/11 (x64), WebView2
 - **Author:** xNeophytex
 - **License:** MIT (see [LICENSE](LICENSE))
@@ -51,7 +51,7 @@ Run `rustup component add clippy` once to enable it. Check separately with
 Result:
 
 - `src-tauri/target/release/3dlibrary.exe`
-- `src-tauri/target/release/bundle/nsis/3DLibrary_1.0.9_x64-setup.exe`
+- `src-tauri/target/release/bundle/nsis/3DLibrary_1.0.10_x64-setup.exe`
 
 For the portable variant, rename the EXE so that "portable" appears in the name
 (e.g. `3DLibrary-portable.exe`); it then keeps its `config.json` next to the EXE.
@@ -99,7 +99,7 @@ STL-, 3MF-, OBJ-, STEP/STP- und AMF-Dateien, zeigt Vorschaubilder und Maße und
 übergibt Modelle direkt an den Slicer. Keine Cloud, keine Konten – alles bleibt
 auf dem Rechner.
 
-- **Version:** 1.0.9
+- **Version:** 1.0.10
 - **Plattform:** Windows 10/11 (x64), WebView2
 - **Autor:** xNeophytex
 - **Lizenz:** MIT (siehe [LICENSE](LICENSE))
@@ -142,7 +142,7 @@ Dafür einmalig `rustup component add clippy` ausführen. Separat prüfen:
 Ergebnis:
 
 - `src-tauri/target/release/3dlibrary.exe`
-- `src-tauri/target/release/bundle/nsis/3DLibrary_1.0.9_x64-setup.exe`
+- `src-tauri/target/release/bundle/nsis/3DLibrary_1.0.10_x64-setup.exe`
 
 Für die portable Variante die EXE so umbenennen, dass „portable" im Namen steht
 (z. B. `3DLibrary-portable.exe`); sie legt ihre `config.json` dann neben die EXE.

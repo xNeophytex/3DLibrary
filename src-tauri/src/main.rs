@@ -346,16 +346,6 @@ fn load_config(path: &Path) -> Config {
     if config.update_url.trim().is_empty() {
         config.update_url = default_update_url();
     }
-    // Frühere Versionen lasen eine update.json; jetzt kommt dieselbe Auskunft
-    // direkt von der GitHub-API, ohne zusätzliche Datei im Release.
-    let old_update_url = config.update_url.trim();
-    if old_update_url
-        == "https://github.com/xNeophytex/3DLibrary/releases/latest/download/update.json"
-        || old_update_url
-            == "https://api.github.com/repos/xNeophytex/3DLibrary/releases/latest"
-    {
-        config.update_url = default_update_url();
-    }
     config
 }
 
