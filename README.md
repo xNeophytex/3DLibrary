@@ -8,7 +8,7 @@ Local library for 3D printing files on Windows: scans your folders for STL, 3MF,
 OBJ, STEP/STP and AMF files, shows previews and dimensions, and hands models
 straight to the slicer. No cloud, no accounts – everything stays on your machine.
 
-- **Version:** 1.0.10
+- **Version:** 1.0.11
 - **Platform:** Windows 10/11 (x64), WebView2
 - **Author:** xNeophytex
 - **License:** MIT (see [LICENSE](LICENSE))
@@ -50,8 +50,8 @@ Run `rustup component add clippy` once to enable it. Check separately with
 
 Result:
 
-- `src-tauri/target/release/3dlibrary.exe`
-- `src-tauri/target/release/bundle/nsis/3DLibrary_1.0.10_x64-setup.exe`
+- `src-tauri/target/release/3DLibrary.exe`
+- `src-tauri/target/release/bundle/nsis/3DLibrary_1.0.11_x64-setup.exe`
 
 For the portable variant, rename the EXE so that "portable" appears in the name
 (e.g. `3DLibrary-portable.exe`); it then keeps its `config.json` next to the EXE.
@@ -62,8 +62,7 @@ For the portable variant, rename the EXE so that "portable" appears in the name
 - Previews: `%LOCALAPPDATA%\de.3dlibrary.app\thumbs`
 - Portable: `config.json` next to the EXE
 
-The identifier `de.3dlibrary.app` stays unchanged on purpose, so settings
-and previews survive renaming the program.
+Settings and previews are stored under the identifier `de.3dlibrary.app`.
 
 ### Notes
 
@@ -99,7 +98,7 @@ STL-, 3MF-, OBJ-, STEP/STP- und AMF-Dateien, zeigt Vorschaubilder und Maße und
 übergibt Modelle direkt an den Slicer. Keine Cloud, keine Konten – alles bleibt
 auf dem Rechner.
 
-- **Version:** 1.0.10
+- **Version:** 1.0.11
 - **Plattform:** Windows 10/11 (x64), WebView2
 - **Autor:** xNeophytex
 - **Lizenz:** MIT (siehe [LICENSE](LICENSE))
@@ -141,8 +140,8 @@ Dafür einmalig `rustup component add clippy` ausführen. Separat prüfen:
 
 Ergebnis:
 
-- `src-tauri/target/release/3dlibrary.exe`
-- `src-tauri/target/release/bundle/nsis/3DLibrary_1.0.10_x64-setup.exe`
+- `src-tauri/target/release/3DLibrary.exe`
+- `src-tauri/target/release/bundle/nsis/3DLibrary_1.0.11_x64-setup.exe`
 
 Für die portable Variante die EXE so umbenennen, dass „portable" im Namen steht
 (z. B. `3DLibrary-portable.exe`); sie legt ihre `config.json` dann neben die EXE.
@@ -153,8 +152,7 @@ Für die portable Variante die EXE so umbenennen, dass „portable" im Namen ste
 - Vorschaubilder: `%LOCALAPPDATA%\de.3dlibrary.app\thumbs`
 - Portable: `config.json` neben der EXE
 
-Der Identifier `de.3dlibrary.app` bleibt absichtlich unverändert, damit
-Einstellungen und Vorschaubilder beim Umbenennen des Programms erhalten bleiben.
+Einstellungen und Vorschaubilder liegen unter der Kennung `de.3dlibrary.app`.
 
 ### Hinweise
 

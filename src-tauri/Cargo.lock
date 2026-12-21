@@ -845,18 +845,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "threedlibrary"
-version = "1.0.10"
-dependencies = [
- "flate2",
- "rfd",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
-]
-
-[[package]]
 name = "dtoa"
 version = "1.0.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3704,6 +3692,18 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "threedlibrary"
+version = "1.0.11"
+dependencies = [
+ "flate2",
+ "rfd",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
 ]
 
 [[package]]

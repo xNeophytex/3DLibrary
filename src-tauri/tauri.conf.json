@@ -1,7 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "3DLibrary",
-  "version": "1.0.10",
+  "mainBinaryName": "3DLibrary",
+  "version": "1.0.11",
   "identifier": "de.3dlibrary.app",
   "build": {
     "beforeBuildCommand": "node scripts/lint-rust.mjs",
